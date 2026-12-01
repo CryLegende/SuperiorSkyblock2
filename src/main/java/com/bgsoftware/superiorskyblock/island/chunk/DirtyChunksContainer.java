@@ -53,7 +53,8 @@ public class DirtyChunksContainer {
         return island;
     }
 
-    public boolean isMarkedDirty(ChunkPosition chunkPosition) {
+    // One island's chunks are marked from several region threads at once: every access to the bits under this lock.
+    public synchronized boolean isMarkedDirty(ChunkPosition chunkPosition) {
         int chunkIndex = getChunkIndex(chunkPosition);
 
         if (chunkIndex < 0)
@@ -64,7 +65,7 @@ public class DirtyChunksContainer {
         return dirtyChunksBitset != null && !dirtyChunksBitset.isEmpty() && dirtyChunksBitset.get(chunkIndex);
     }
 
-    public void markEmpty(ChunkPosition chunkPosition, boolean save) {
+    public synchronized void markEmpty(ChunkPosition chunkPosition, boolean save) {
         int chunkIndex = getChunkIndex(chunkPosition);
 
         if (chunkIndex < 0)
@@ -81,7 +82,7 @@ public class DirtyChunksContainer {
         }
     }
 
-    public void markDirty(ChunkPosition chunkPosition, boolean save) {
+    public synchronized void markDirty(ChunkPosition chunkPosition, boolean save) {
         int chunkIndex = getChunkIndex(chunkPosition);
 
         if (chunkIndex < 0)
@@ -99,7 +100,7 @@ public class DirtyChunksContainer {
         }
     }
 
-    public void getDirtyChunks(Consumer<ChunkPosition> consumer) {
+    public synchronized void getDirtyChunks(Consumer<ChunkPosition> consumer) {
         if (this.dirtyChunks.isEmpty())
             return;
 

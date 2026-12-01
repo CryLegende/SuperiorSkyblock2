@@ -19,12 +19,13 @@ public class AutoRemovalCollection<E> implements Collection<E> {
     private final Collection<E> elements;
     private final Cache<E, Object> elementsLifeTime;
 
+    // Added to from region threads and emptied by the cache expiry on any thread: concurrent sets and lists.
     public static <E> AutoRemovalCollection<E> newHashSet(long removalDelay, TimeUnit timeUnit) {
-        return new AutoRemovalCollection<>(removalDelay, timeUnit, HashSet::new);
+        return new AutoRemovalCollection<>(removalDelay, timeUnit, java.util.concurrent.ConcurrentHashMap::newKeySet);
     }
 
     public static <E> AutoRemovalCollection<E> newArrayList(long removalDelay, TimeUnit timeUnit) {
-        return new AutoRemovalCollection<>(removalDelay, timeUnit, ArrayList::new);
+        return new AutoRemovalCollection<>(removalDelay, timeUnit, () -> java.util.Collections.synchronizedList(new ArrayList<>()));
     }
 
     private AutoRemovalCollection(long removalDelay, TimeUnit timeUnit, Supplier<Collection<E>> collectionSupplier) {

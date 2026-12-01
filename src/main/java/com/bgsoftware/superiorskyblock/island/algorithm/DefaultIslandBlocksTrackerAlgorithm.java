@@ -28,7 +28,7 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
     private final KeyMap<BigInteger> blockCounts = KeyMaps.createConcurrentHashMap(KeyIndicator.MATERIAL);
 
     private final Island island;
-    private boolean loadingDataMode = false;
+    private volatile boolean loadingDataMode = false;
 
     public DefaultIslandBlocksTrackerAlgorithm(Island island) {
         this.island = island;
@@ -130,7 +130,7 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
     }
 
     @Override
-    public void clearBlockCounts() {
+    public synchronized void clearBlockCounts() {
         this.blockCounts.clear();
     }
 
@@ -144,8 +144,7 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
 
         Log.debug(Debug.BLOCK_COUNT_INCREASE, island.getOwner().getName(), key, amount);
 
-        BigInteger currentAmount = blockCounts.getRaw(valueKey, BigInteger.ZERO);
-        blockCounts.put(valueKey, currentAmount.add(amount));
+        increaseCount(valueKey, amount);
 
         if (loadingDataMode)
             return;
@@ -156,8 +155,7 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
 
         if (!limitKey.equals(valueKey)) {
             Log.debugResult(Debug.BLOCK_COUNT_INCREASE, "Limit Key", limitKey);
-            currentAmount = blockCounts.getRaw(limitKey, BigInteger.ZERO);
-            blockCounts.put(limitKey, currentAmount.add(amount));
+            increaseCount(limitKey, amount);
             limitCount = true;
         }
 
@@ -165,13 +163,19 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
             BlockValue blockValue = plugin.getBlockValues().getBlockValue(globalKey);
             if (blockValue != BlockValue.ZERO) {
                 Log.debugResult(Debug.BLOCK_COUNT_INCREASE, "Global Key", globalKey);
-                currentAmount = blockCounts.getRaw(globalKey, BigInteger.ZERO);
-                blockCounts.put(globalKey, currentAmount.add(amount));
+                increaseCount(globalKey, amount);
             }
         }
     }
 
-    private void removeCounts(Key key, BigInteger amount) {
+    // The blocks of one island change on several region threads at once (two players far apart on a big island, block
+    // changes reported from region threads): each count is read and written in one step, under this island's lock.
+    private synchronized void increaseCount(Key key, BigInteger amount) {
+        BigInteger currentAmount = blockCounts.getRaw(key, BigInteger.ZERO);
+        blockCounts.put(key, currentAmount.add(amount));
+    }
+
+    private synchronized void removeCounts(Key key, BigInteger amount) {
         Log.debug(Debug.BLOCK_COUNT_DECREASE, island.getOwner().getName(), key, amount);
         BigInteger currentAmount = blockCounts.getRaw(key, BigInteger.ZERO);
         if (currentAmount.compareTo(amount) <= 0)

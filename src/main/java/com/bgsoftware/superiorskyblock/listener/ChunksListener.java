@@ -139,7 +139,7 @@ public class ChunksListener extends AbstractGameEventListener {
         IslandCache islandCache = island.getCache();
 
         Set<Chunk> pendingLoadedChunksForIsland = islandCache.computeIfAbsent(IslandCacheKeys.PENDING_LOADED_CHUNKS,
-                k -> new LinkedHashSet<>());
+                k -> java.util.concurrent.ConcurrentHashMap.newKeySet()); // chunks of one island load on several threads
         pendingLoadedChunksForIsland.add(chunk);
 
         boolean cropGrowthEnabled = BuiltinModules.UPGRADES.isUpgradeTypeEnabled(UpgradeTypeCropGrowth.class);

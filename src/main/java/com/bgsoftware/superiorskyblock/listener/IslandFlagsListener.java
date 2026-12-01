@@ -198,8 +198,14 @@ public class IslandFlagsListener extends AbstractGameEventListener {
         }
 
         if (entity instanceof Fireball) {
-            originalFireballsDamager.put(entity.getEntityId(), ((Fireball) entity).getShooter());
-            BukkitExecutor.sync(() -> originalFireballsDamager.remove(entity.getEntityId()), 40L);
+            synchronized (originalFireballsDamager) { // fireballs fly on several region threads
+                originalFireballsDamager.put(entity.getEntityId(), ((Fireball) entity).getShooter());
+            }
+            BukkitExecutor.sync(() -> {
+                synchronized (originalFireballsDamager) {
+                    originalFireballsDamager.remove(entity.getEntityId());
+                }
+            }, 40L);
         }
     }
 
@@ -219,7 +225,10 @@ public class IslandFlagsListener extends AbstractGameEventListener {
                 islandFlag = IslandFlags.WITHER_EXPLOSION;
                 break;
             case FIREBALL: {
-                ProjectileSource projectileSource = originalFireballsDamager.remove(source.getEntityId());
+                ProjectileSource projectileSource;
+                synchronized (originalFireballsDamager) {
+                    projectileSource = originalFireballsDamager.remove(source.getEntityId());
+                }
                 if (projectileSource == null)
                     projectileSource = ((Fireball) source).getShooter();
                 if (projectileSource instanceof Ghast) {

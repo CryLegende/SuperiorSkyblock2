@@ -1011,11 +1011,13 @@ public class SSuperiorPlayer implements SuperiorPlayer {
         Preconditions.checkNotNull(playerStatus, "playerStatus cannot be null");
         Preconditions.checkArgument(playerStatus != PlayerStatus.NONE, "Cannot set PlayerStatus.NONE");
 
-        if (this.hasPlayerStatus(playerStatus))
-            return;
+        synchronized (this.playerStatuses) { // set and read from the main thread and from region threads (portals, pearls)
+            if (this.playerStatuses.contains(playerStatus))
+                return;
 
-        Log.debug(Debug.SET_PLAYER_STATUS, getName(), playerStatus.name());
-        this.playerStatuses.add(playerStatus);
+            Log.debug(Debug.SET_PLAYER_STATUS, getName(), playerStatus.name());
+            this.playerStatuses.add(playerStatus);
+        }
     }
 
     @Override
@@ -1023,18 +1025,22 @@ public class SSuperiorPlayer implements SuperiorPlayer {
         Preconditions.checkNotNull(playerStatus, "playerStatus cannot be null");
         Preconditions.checkArgument(playerStatus != PlayerStatus.NONE, "Cannot remove PlayerStatus.NONE");
 
-        if (!this.hasPlayerStatus(playerStatus))
-            return;
+        synchronized (this.playerStatuses) {
+            if (!this.playerStatuses.contains(playerStatus))
+                return;
 
-        Log.debug(Debug.REMOVE_PLAYER_STATUS, getName(), playerStatus.name());
-        this.playerStatuses.remove(playerStatus);
+            Log.debug(Debug.REMOVE_PLAYER_STATUS, getName(), playerStatus.name());
+            this.playerStatuses.remove(playerStatus);
+        }
     }
 
     @Override
     public boolean hasPlayerStatus(PlayerStatus playerStatus) {
         Preconditions.checkNotNull(playerStatus, "playerStatus cannot be null");
         Preconditions.checkArgument(playerStatus != PlayerStatus.NONE, "Cannot check PlayerStatus.NONE");
-        return this.playerStatuses.contains(playerStatus);
+        synchronized (this.playerStatuses) {
+            return this.playerStatuses.contains(playerStatus);
+        }
     }
 
     @Override

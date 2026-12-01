@@ -21,7 +21,7 @@ public class AutoRemovalMap<K, V> implements Map<K, V> {
     private final Cache<K, Object> elementsLifeTime;
 
     public static <K, V> AutoRemovalMap<K, V> newHashMap(long removalDelay, TimeUnit timeUnit) {
-        return newMap(removalDelay, timeUnit, HashMap::new);
+        return newMap(removalDelay, timeUnit, java.util.concurrent.ConcurrentHashMap::new); // filled from region threads, emptied by the expiry
     }
 
     public static <K, V> AutoRemovalMap<K, V> newMap(long removalDelay, TimeUnit timeUnit, Supplier<Map<K, V>> mapSupplier) {

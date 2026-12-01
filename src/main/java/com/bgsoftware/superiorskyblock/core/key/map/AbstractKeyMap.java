@@ -29,7 +29,7 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
     private final Class<K> keyType;
 
     private EntrySet entrySet;
-    private int size;
+    private final java.util.concurrent.atomic.AtomicInteger size = new java.util.concurrent.atomic.AtomicInteger();
 
     protected AbstractKeyMap(KeyMapStrategy strategy, Class<K> keyType) {
         this.innerMap = new LazyReference<Map<K, V>>() {
@@ -49,7 +49,7 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
 
     @Override
     public int size() {
-        return this.size;
+        return this.size.get();
     }
 
     @Override
@@ -107,7 +107,7 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
         }
 
         if (oldValue == null)
-            ++this.size;
+            this.size.incrementAndGet();
 
         return oldValue;
     }
@@ -133,7 +133,7 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
         }
 
         if (oldValue != null)
-            --this.size;
+            this.size.decrementAndGet();
 
         return oldValue;
     }
@@ -142,7 +142,7 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
     public void clear() {
         this.innerMap.getIfPresent().ifPresent(Map::clear);
         this.customInnerMap.getIfPresent().ifPresent(Map::clear);
-        this.size = 0;
+        this.size.set(0);
     }
 
     @NotNull
@@ -200,7 +200,7 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
                 int originalSize = innerMap.size();
                 removed |= innerMap.entrySet().removeIf(entry -> predicate.test(entry.getKey()));
                 int delta = innerMap.size() - originalSize;
-                this.size -= delta;
+                this.size.addAndGet(delta); // delta is negative: the size goes down (was -= delta)
             }
         }
 
@@ -210,7 +210,7 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
                 int originalSize = customInnerMap.size();
                 removed |= customInnerMap.entrySet().removeIf(entry -> predicate.test(entry.getKey()));
                 int delta = customInnerMap.size() - originalSize;
-                this.size -= delta;
+                this.size.addAndGet(delta);
             }
         }
 
@@ -351,7 +351,7 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
         @Override
         public void remove() {
             this.currIterator.remove();
-            --AbstractKeyMap.this.size;
+            AbstractKeyMap.this.size.decrementAndGet();
         }
 
     }
