@@ -10,8 +10,9 @@ public class GameEventsDispatcher extends EventsDispatcher<
         GameEventPriority,
         GameEvent<?>> {
 
-    @GameEventFlags
-    private int capturedEventsFlags = 0;
+    // Captures are per thread (see EventsDispatcher), and so are their flags: the scheduled ticks
+    // tracker captures on several region threads at once.
+    private final ThreadLocal<int[]> capturedEventsFlags = ThreadLocal.withInitial(() -> new int[1]);
 
     public GameEventsDispatcher(SuperiorSkyblockPlugin plugin) {
         super(plugin, GameEventPriority.class, GameEventType.values());
@@ -24,12 +25,13 @@ public class GameEventsDispatcher extends EventsDispatcher<
 
     public void startCaptureEvents(@GameEventFlags int capturedEventsFlags) {
         super.startCaptureEvents();
-        this.capturedEventsFlags = capturedEventsFlags;
+        this.capturedEventsFlags.get()[0] = capturedEventsFlags;
     }
 
     @Override
     protected boolean filterCapturedEvent(GameEvent<?> event) {
-        return this.capturedEventsFlags == 0xFFFFFFFF || (event.getType().getFlags() & this.capturedEventsFlags) != 0;
+        int capturedEventsFlags = this.capturedEventsFlags.get()[0];
+        return capturedEventsFlags == 0xFFFFFFFF || (event.getType().getFlags() & capturedEventsFlags) != 0;
     }
 
 }
