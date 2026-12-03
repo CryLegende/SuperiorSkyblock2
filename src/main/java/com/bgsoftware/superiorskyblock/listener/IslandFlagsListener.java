@@ -276,6 +276,25 @@ public class IslandFlagsListener extends AbstractGameEventListener {
         }
     }
 
+    private void onSnowMelt(GameEvent<GameEventArgs.BlockFadeEvent> e) {
+        Block block = e.getArgs().block;
+
+        // A snow layer only fades when the block light next to it is above 11 (torches, lanterns, glowstone...).
+        if (block.getType() != Material.SNOW) {
+            return;
+        }
+
+        // We only check island flags in relevant worlds
+        if (shouldIgnoreWorldEvents(block.getWorld())) {
+            return;
+        }
+
+        try (ObjectsPools.Wrapper<Location> wrapper = ObjectsPools.LOCATION.obtain()) {
+            if (preventAction(block.getLocation(wrapper.getHandle()), IslandFlags.SNOW_MELT))
+                e.setCancelled();
+        }
+    }
+
     private void onTreeGrowth(GameEvent<GameEventArgs.StructureGrowEvent> e) {
         Location location = e.getArgs().location;
 
@@ -385,6 +404,7 @@ public class IslandFlagsListener extends AbstractGameEventListener {
         registerCallback(GameEventType.BLOCK_FROM_TO_EVENT, GameEventPriority.LOWEST, this::onBlockFlow);
         registerCallback(GameEventType.BLOCK_GROW_EVENT, GameEventPriority.LOWEST, this::onCropsGrowth);
         registerCallback(GameEventType.STRUCTURE_GROW_EVENT, GameEventPriority.LOWEST, this::onTreeGrowth);
+        registerCallback(GameEventType.BLOCK_FADE_EVENT, GameEventPriority.LOWEST, this::onSnowMelt);
         registerCallback(GameEventType.BLOCK_BURN_EVENT, GameEventPriority.LOWEST, this::onFireSpread);
         registerCallback(GameEventType.BLOCK_IGNITE_EVENT, GameEventPriority.LOWEST, this::onBlockIgnite);
         registerCallback(GameEventType.ENTITY_CHANGE_BLOCK_EVENT, GameEventPriority.LOWEST, this::onEndermanGrief);

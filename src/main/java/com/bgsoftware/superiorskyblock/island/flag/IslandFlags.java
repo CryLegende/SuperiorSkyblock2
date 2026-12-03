@@ -22,6 +22,7 @@ public class IslandFlags {
     public static final IslandFlag GHAST_FIREBALL = register("GHAST_FIREBALL");
     public static final IslandFlag LAVA_FLOW = register("LAVA_FLOW");
     public static final IslandFlag PVP = register("PVP");
+    public static final IslandFlag SNOW_MELT = register("SNOW_MELT");
     public static final IslandFlag TNT_EXPLOSION = register("TNT_EXPLOSION");
     public static final IslandFlag TREE_GROWTH = register("TREE_GROWTH");
     public static final IslandFlag WATER_FLOW = register("WATER_FLOW");
