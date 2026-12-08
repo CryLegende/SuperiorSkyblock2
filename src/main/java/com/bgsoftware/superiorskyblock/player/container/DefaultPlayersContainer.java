@@ -17,6 +17,9 @@ public class DefaultPlayersContainer implements PlayersContainer {
 
     private final Map<UUID, SuperiorPlayer> players = new ConcurrentHashMap<>();
     private final Map<String, SuperiorPlayer> playersByNames = new ConcurrentHashMap<>();
+    // SkyHand: bumped after every change of the records or of a record's name, so a scan made off the main
+    // thread can tell whether it still holds (see PlayersListener, duplicates checked before login)
+    private final java.util.concurrent.atomic.AtomicLong version = new java.util.concurrent.atomic.AtomicLong();
 
     // Each inconsistency is reported once, so the console names the code that caused it without flooding.
     private final Set<UUID> reportedReplacedPlayers = ConcurrentHashMap.newKeySet();
@@ -81,6 +84,7 @@ public class DefaultPlayersContainer implements PlayersContainer {
         String playerName = superiorPlayer.getName();
         if (!playerName.equals("null"))
             this.playersByNames.put(playerName.toLowerCase(Locale.ENGLISH), superiorPlayer);
+        this.version.incrementAndGet();
     }
 
     @Override
@@ -88,6 +92,17 @@ public class DefaultPlayersContainer implements PlayersContainer {
         // Removing a stale record must never drop the current record of the same player.
         this.players.remove(superiorPlayer.getUniqueId(), superiorPlayer);
         this.playersByNames.remove(superiorPlayer.getName().toLowerCase(Locale.ENGLISH), superiorPlayer);
+        this.version.incrementAndGet();
+    }
+
+    /** SkyHand: changes each time a record is added or removed, or a record's name changes. */
+    public long version() {
+        return this.version.get();
+    }
+
+    /** SkyHand: a record's name changed while it stays in the container. */
+    public void nameChanged() {
+        this.version.incrementAndGet();
     }
 
     @Nullable

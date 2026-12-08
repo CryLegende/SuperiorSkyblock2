@@ -62,9 +62,52 @@ public class PlayersListener extends AbstractGameEventListener {
         }
     };
 
+    // SkyHand: the duplicates of a joining player's name, found off the main thread before login
+    private static final class DuplicatesScan {
+        final long version;
+        final String name;
+        final long time;
+        final List<SuperiorPlayer> duplicates;
+
+        DuplicatesScan(long version, String name, long time, List<SuperiorPlayer> duplicates) {
+            this.version = version;
+            this.name = name;
+            this.time = time;
+            this.duplicates = duplicates;
+        }
+    }
+
+    private final java.util.Map<java.util.UUID, DuplicatesScan> duplicatesScans = new java.util.concurrent.ConcurrentHashMap<>();
+
     public PlayersListener(SuperiorSkyblockPlugin plugin) {
         super(plugin);
         registerListeners();
+        plugin.getServer().getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.MONITOR)
+            public void onPreLogin(org.bukkit.event.player.AsyncPlayerPreLoginEvent e) {
+                scanDuplicatesBeforeLogin(e);
+            }
+        }, plugin);
+    }
+
+    /**
+     * SkyHand: looking for other records with the joining player's name goes through every player the server
+     * ever had (12 ms per login on Opale). It is done here, off the main thread, and the login uses it as long
+     * as no record was added, removed or renamed in between; otherwise the login scans again as before.
+     */
+    private void scanDuplicatesBeforeLogin(org.bukkit.event.player.AsyncPlayerPreLoginEvent e) {
+        if (e.getLoginResult() != org.bukkit.event.player.AsyncPlayerPreLoginEvent.Result.ALLOWED ||
+                !(plugin.getPlayers().getPlayersContainer() instanceof com.bgsoftware.superiorskyblock.player.container.DefaultPlayersContainer))
+            return;
+        com.bgsoftware.superiorskyblock.player.container.DefaultPlayersContainer container = (com.bgsoftware.superiorskyblock.player.container.DefaultPlayersContainer) plugin.getPlayers().getPlayersContainer();
+        long now = System.currentTimeMillis();
+        this.duplicatesScans.values().removeIf(scan -> now - scan.time > 60_000L);
+        long version = container.version();
+        String name = e.getName();
+        java.util.UUID uuid = e.getUniqueId();
+        List<SuperiorPlayer> duplicates = plugin.getPlayers().matchAllPlayers(superiorPlayer ->
+                superiorPlayer.getName().equalsIgnoreCase(name) && !superiorPlayer.getUniqueId().equals(uuid));
+        this.duplicatesScans.put(uuid, new DuplicatesScan(version, name, now, duplicates));
     }
 
     /* PLAYER NOTIFIERS */
@@ -72,9 +115,17 @@ public class PlayersListener extends AbstractGameEventListener {
     private void onPlayerLogin(GameEvent<GameEventArgs.PlayerLoginEvent> e) {
         Player player = e.getArgs().player;
 
-        List<SuperiorPlayer> duplicatedPlayers = plugin.getPlayers().matchAllPlayers(superiorPlayer ->
-                superiorPlayer.getName().equalsIgnoreCase(player.getName()) &&
-                        !superiorPlayer.getUniqueId().equals(player.getUniqueId()));
+        DuplicatesScan scan = this.duplicatesScans.remove(player.getUniqueId());
+        List<SuperiorPlayer> duplicatedPlayers;
+        if (scan != null && scan.name.equals(player.getName()) &&
+                plugin.getPlayers().getPlayersContainer() instanceof com.bgsoftware.superiorskyblock.player.container.DefaultPlayersContainer &&
+                ((com.bgsoftware.superiorskyblock.player.container.DefaultPlayersContainer) plugin.getPlayers().getPlayersContainer()).version() == scan.version) {
+            duplicatedPlayers = scan.duplicates;
+        } else {
+            duplicatedPlayers = plugin.getPlayers().matchAllPlayers(superiorPlayer ->
+                    superiorPlayer.getName().equalsIgnoreCase(player.getName()) &&
+                            !superiorPlayer.getUniqueId().equals(player.getUniqueId()));
+        }
 
         if (!duplicatedPlayers.isEmpty()) {
             Log.info("Changing UUID of " + player.getName() + " to " + player.getUniqueId());

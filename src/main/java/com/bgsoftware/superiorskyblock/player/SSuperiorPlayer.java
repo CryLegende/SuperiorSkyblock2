@@ -1049,6 +1049,8 @@ public class SSuperiorPlayer implements SuperiorPlayer {
         Preconditions.checkNotNull(otherPlayer, "otherPlayer parameter cannot be null.");
 
         this.name = otherPlayer.getName();
+        if (plugin.getPlayers().getPlayersContainer() instanceof com.bgsoftware.superiorskyblock.player.container.DefaultPlayersContainer)
+            ((com.bgsoftware.superiorskyblock.player.container.DefaultPlayersContainer) plugin.getPlayers().getPlayersContainer()).nameChanged(); // SkyHand: a duplicates scan made before this no longer holds
         this.playerIsland = otherPlayer.getIsland();
         setPlayerRoleInternal(otherPlayer.getPlayerRole());
         this.userLocale = otherPlayer.getUserLocale();
