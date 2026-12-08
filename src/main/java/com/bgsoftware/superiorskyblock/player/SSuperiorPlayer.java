@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.player;
 
+import com.bgsoftware.superiorskyblock.core.InventoryHolders;
 import com.bgsoftware.common.annotations.Nullable;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.data.DatabaseBridge;
@@ -304,7 +305,7 @@ public class SSuperiorPlayer implements SuperiorPlayer {
         if (player != null) {
             InventoryView openInventory = player.getOpenInventory();
             if (openInventory != null && openInventory.getTopInventory() != null) {
-                InventoryHolder inventoryHolder = openInventory.getTopInventory().getHolder();
+                InventoryHolder inventoryHolder = InventoryHolders.of(openInventory.getTopInventory());
                 if (inventoryHolder instanceof MenuView)
                     return (MenuView<?, ?>) inventoryHolder;
             }

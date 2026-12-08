@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.listener;
 
+import com.bgsoftware.superiorskyblock.core.InventoryHolders;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.enums.HitActionResult;
 import com.bgsoftware.superiorskyblock.api.events.IslandUncoopPlayerEvent;
@@ -487,7 +488,7 @@ public class PlayersListener extends AbstractGameEventListener {
     private void onIslandChestInteract(GameEvent<GameEventArgs.InventoryClickEvent> e) {
         InventoryView inventoryView = e.getArgs().bukkitEvent.getView();
 
-        InventoryHolder inventoryHolder = inventoryView.getTopInventory() == null ? null : inventoryView.getTopInventory().getHolder();
+        InventoryHolder inventoryHolder = inventoryView.getTopInventory() == null ? null : InventoryHolders.of(inventoryView.getTopInventory());
 
         if (!(inventoryHolder instanceof IslandChest))
             return;

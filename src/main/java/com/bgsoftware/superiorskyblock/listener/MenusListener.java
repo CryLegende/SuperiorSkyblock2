@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.listener;
 
+import com.bgsoftware.superiorskyblock.core.InventoryHolders;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.menu.view.MenuView;
 import com.bgsoftware.superiorskyblock.core.collections.CollectionsFactory;
@@ -44,7 +45,7 @@ public class MenusListener extends AbstractGameEventListener {
         ItemStack clickedItem = e.getArgs().bukkitEvent.getCurrentItem();
         Inventory inventory = e.getArgs().bukkitEvent.getClickedInventory();
 
-        if (clickedItem != null && inventory != null && inventory.getHolder() instanceof MenuView) {
+        if (clickedItem != null && inventory != null && InventoryHolders.of(inventory) instanceof MenuView) {
             int entityId = e.getArgs().bukkitEvent.getWhoClicked().getEntityId();
             latestClickedItem.put(entityId, clickedItem);
             BukkitExecutor.sync(() -> latestClickedItem.remove(entityId), 20L);
@@ -73,7 +74,7 @@ public class MenusListener extends AbstractGameEventListener {
         if (topInventory == null || clickedInventory == null)
             return;
 
-        InventoryHolder inventoryHolder = topInventory.getHolder();
+        InventoryHolder inventoryHolder = InventoryHolders.of(topInventory);
 
         if (inventoryHolder instanceof MenuView) {
             e.setCancelled();
@@ -91,7 +92,7 @@ public class MenusListener extends AbstractGameEventListener {
 
     private void onInventoryMenuClose(GameEvent<GameEventArgs.InventoryCloseEvent> e) {
         Inventory topInventory = e.getArgs().bukkitEvent.getView().getTopInventory();
-        InventoryHolder inventoryHolder = topInventory == null ? null : topInventory.getHolder();
+        InventoryHolder inventoryHolder = topInventory == null ? null : InventoryHolders.of(topInventory);
 
         if (inventoryHolder instanceof MenuView) {
             MenuView menuView = (MenuView) inventoryHolder;

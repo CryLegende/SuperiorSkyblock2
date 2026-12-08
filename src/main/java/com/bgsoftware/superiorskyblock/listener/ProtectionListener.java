@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.listener;
 
+import com.bgsoftware.superiorskyblock.core.InventoryHolders;
 import com.bgsoftware.common.annotations.Nullable;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.entity.EntityCategory;
@@ -479,7 +480,7 @@ public class ProtectionListener extends AbstractGameEventListener {
     }
 
     private void onVehicleOpen(GameEvent<GameEventArgs.InventoryOpenEvent> e) {
-        InventoryHolder inventoryHolder = e.getArgs().bukkitEvent.getInventory().getHolder();
+        InventoryHolder inventoryHolder = InventoryHolders.of(e.getArgs().bukkitEvent.getInventory());
 
         if (!(inventoryHolder instanceof Vehicle))
             return;
