@@ -838,7 +838,9 @@ public enum Message {
 
     };
 
-    private static final String[] IGNORED_SECTIONS = new String[]{"lang/en-US.yml", "GOT_INVITE"};
+    // Messages that are sections in the default files: a message set to '' must not be turned back into the section.
+    private static final String[] IGNORED_SECTIONS = new String[]{"lang/en-US.yml", "GOT_INVITE",
+            "ENTER_ISLAND_AS_COOP", "ENTER_ISLAND_AS_FRIEND"};
     private static final Object[] EMPTY_ARGS = new Object[0];
 
     private static final SuperiorSkyblockPlugin plugin = SuperiorSkyblockPlugin.getPlugin();
