@@ -236,6 +236,8 @@ public class SIsland implements Island {
     private final Set<SuperiorPlayer> bannedPlayers = Sets.newConcurrentHashSet();
     private final Set<SuperiorPlayer> coopPlayers = Sets.newConcurrentHashSet();
     private final Map<SuperiorPlayer, FriendInfo> friends = new ConcurrentHashMap<>();
+    // Guards the moves between coops, friends and banned players, which run on several region threads.
+    private final Object accessLock = new Object();
     private final Set<SuperiorPlayer> invitedPlayers = Sets.newConcurrentHashSet();
     private final Map<SuperiorPlayer, PlayerPrivilegeNode> playerPermissions = new ConcurrentHashMap<>();
     private final Map<UUID, Rating> ratings = new ConcurrentHashMap<>();
@@ -708,16 +710,22 @@ public class SIsland implements Island {
 
         Log.debug(Debug.BAN_PLAYER, owner.getName(), superiorPlayer.getName(), whom);
 
-        boolean bannedPlayer = bannedPlayers.add(superiorPlayer);
+        boolean wasFriend;
 
-        // This player is already banned.
-        if (!bannedPlayer)
-            return;
+        synchronized (accessLock) {
+            // This player is already banned.
+            if (!bannedPlayers.add(superiorPlayer))
+                return;
+
+            wasFriend = friends.remove(superiorPlayer) != null;
+        }
 
         if (isMember(superiorPlayer))
             removeMember(superiorPlayer, MemberRemoveReason.KICK);
 
-        removeFriend(superiorPlayer);
+        // The ban expels him below, with its own bypass rules.
+        if (wasFriend)
+            onFriendRemoved(superiorPlayer, false);
 
         plugin.getMenus().refreshIslandBannedPlayers(this);
 
@@ -764,14 +772,11 @@ public class SIsland implements Island {
 
         Log.debug(Debug.ADD_COOP, owner.getName(), superiorPlayer.getName());
 
-        // Friends already have a permanent access.
-        if (friends.containsKey(superiorPlayer))
-            return;
-
-        boolean coopPlayer = coopPlayers.add(superiorPlayer);
-
-        if (!coopPlayer)
-            return;
+        synchronized (accessLock) {
+            // Friends already have a permanent access.
+            if (friends.containsKey(superiorPlayer) || !coopPlayers.add(superiorPlayer))
+                return;
+        }
 
         superiorPlayer.addCoop(this);
         plugin.getMenus().refreshCoops(this);
@@ -846,18 +851,38 @@ public class SIsland implements Island {
 
     @Override
     public void addFriend(SuperiorPlayer superiorPlayer, @Nullable SuperiorPlayer addedBy) {
+        tryAddFriend(superiorPlayer, addedBy, -1);
+    }
+
+    /**
+     * Add a friend if he is not banned, not already a friend and the limit allows it, all checked at once.
+     *
+     * @param friendsLimit The limit to respect, or a negative value for none.
+     */
+    public FriendAddResult tryAddFriend(SuperiorPlayer superiorPlayer, @Nullable SuperiorPlayer addedBy, int friendsLimit) {
         Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
 
         Log.debug(Debug.ADD_FRIEND, owner.getName(), superiorPlayer.getName(), addedBy);
 
         long friendTime = System.currentTimeMillis();
+        boolean wasCoop;
 
-        // This player is already a friend.
-        if (friends.putIfAbsent(superiorPlayer, new FriendInfo(addedBy, friendTime)) != null)
-            return;
+        synchronized (accessLock) {
+            if (bannedPlayers.contains(superiorPlayer))
+                return FriendAddResult.BANNED;
 
-        // A temporary coop that becomes a friend silently leaves the coops.
-        if (coopPlayers.remove(superiorPlayer)) {
+            if (friends.containsKey(superiorPlayer))
+                return FriendAddResult.ALREADY_FRIEND;
+
+            if (friendsLimit >= 0 && friends.size() >= friendsLimit)
+                return FriendAddResult.LIMIT_REACHED;
+
+            friends.put(superiorPlayer, new FriendInfo(addedBy, friendTime));
+            // A temporary coop that becomes a friend silently leaves the coops.
+            wasCoop = coopPlayers.remove(superiorPlayer);
+        }
+
+        if (wasCoop) {
             superiorPlayer.removeCoop(this);
             plugin.getMenus().refreshCoops(this);
         }
@@ -868,31 +893,45 @@ public class SIsland implements Island {
 
         IslandsDatabaseBridge.addFriend(this, superiorPlayer,
                 addedBy == null ? CONSOLE_UUID : addedBy.getUniqueId(), friendTime);
+
+        return FriendAddResult.ADDED;
+    }
+
+    public int getFriendsCount() {
+        return friends.size();
     }
 
     @Override
     public void removeFriend(SuperiorPlayer superiorPlayer) {
         Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
 
-        // This player is not a friend.
-        if (friends.remove(superiorPlayer) == null)
-            return;
+        synchronized (accessLock) {
+            // This player is not a friend.
+            if (friends.remove(superiorPlayer) == null)
+                return;
+        }
 
+        onFriendRemoved(superiorPlayer, true);
+    }
+
+    private void onFriendRemoved(SuperiorPlayer superiorPlayer, boolean expelFromLockedIsland) {
         Log.debug(Debug.REMOVE_FRIEND, owner.getName(), superiorPlayer.getName());
 
         setFriendIsland(superiorPlayer, false);
 
-        superiorPlayer.runIfOnline(player -> {
-            try (ObjectsPools.Wrapper<Location> wrapper = ObjectsPools.LOCATION.obtain()) {
-                if (isLocked() && !isMember(superiorPlayer) && isInside(player.getLocation(wrapper.getHandle()))) {
-                    MenuView<?, ?> openedView = superiorPlayer.getOpenedView();
-                    if (openedView != null)
-                        openedView.closeView();
+        if (expelFromLockedIsland) {
+            superiorPlayer.runIfOnline(player -> {
+                try (ObjectsPools.Wrapper<Location> wrapper = ObjectsPools.LOCATION.obtain()) {
+                    if (isLocked() && !isMember(superiorPlayer) && isInside(player.getLocation(wrapper.getHandle()))) {
+                        MenuView<?, ?> openedView = superiorPlayer.getOpenedView();
+                        if (openedView != null)
+                            openedView.closeView();
 
-                    superiorPlayer.teleport(plugin.getGrid().getSpawnIsland());
+                        superiorPlayer.teleport(plugin.getGrid().getSpawnIsland());
+                    }
                 }
-            }
-        });
+            });
+        }
 
         Menus.refreshIslandAccess(this);
 
@@ -5607,6 +5646,15 @@ public class SIsland implements Island {
         public void clearTask() {
             this.task = null;
         }
+
+    }
+
+    public enum FriendAddResult {
+
+        ADDED,
+        BANNED,
+        ALREADY_FRIEND,
+        LIMIT_REACHED
 
     }
 

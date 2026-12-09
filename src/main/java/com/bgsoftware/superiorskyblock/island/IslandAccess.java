@@ -54,7 +54,8 @@ public class IslandAccess {
 
     public static boolean isFriendsLimitReached(Island island) {
         int friendsLimit = island.getFriendsLimit();
-        return friendsLimit >= 0 && island.getFriends().size() >= friendsLimit;
+        int friendsCount = island instanceof SIsland ? ((SIsland) island).getFriendsCount() : island.getFriends().size();
+        return friendsLimit >= 0 && friendsCount >= friendsLimit;
     }
 
     public static boolean handleAddFriend(SuperiorPlayer caller, Island island, SuperiorPlayer target) {
@@ -87,7 +88,24 @@ public class IslandAccess {
             return false;
         }
 
-        island.addFriend(target, caller);
+        if (island instanceof SIsland) {
+            // Checked again with the add itself: another player of the island may act at the same time.
+            switch (((SIsland) island).tryAddFriend(target, caller, island.getFriendsLimit())) {
+                case BANNED:
+                    Message.FRIEND_BANNED_PLAYER.send(caller);
+                    return false;
+                case ALREADY_FRIEND:
+                    Message.PLAYER_ALREADY_FRIEND.send(caller);
+                    return false;
+                case LIMIT_REACHED:
+                    Message.FRIENDS_LIMIT_EXCEED.send(caller);
+                    return false;
+                default:
+                    break;
+            }
+        } else {
+            island.addFriend(target, caller);
+        }
 
         IslandUtils.sendMessage(island, Message.ADD_FRIEND_ANNOUNCEMENT, Collections.emptyList(),
                 caller.getName(), target.getName());

@@ -43,7 +43,7 @@ public class DefaultRolesContainer implements RolesContainer {
     @Override
     public List<PlayerRole> getRoles() {
         return new SequentialListBuilder<PlayerRole>()
-                .sorted(Comparator.comparingInt(PlayerRole::getId))
+                .sorted(Comparator.comparingInt(PlayerRole::getWeight))
                 .build(rolesById.valueIterator());
     }
 

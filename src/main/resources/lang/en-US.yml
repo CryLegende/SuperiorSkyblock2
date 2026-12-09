@@ -11,8 +11,8 @@
 # You can find a tutorial about configuring messages here:
 # https://wiki.bg-software.com/superiorskyblock/messages
 
-ADD_FRIEND_ANNOUNCEMENT: '&e&lIsland | &7{0} added {1} as a friend of the island.'
 ADMIN_ADD_PLAYER: '&e&lIsland | &7Successfully added the player {0} to {1}''s island.'
+ADD_FRIEND_ANNOUNCEMENT: '&e&lIsland | &7{0} added {1} as a friend of the island.'
 ADMIN_ADD_PLAYER_NAME: '&e&lIsland | &7Successfully added the player {0} to the island {1}.'
 ADMIN_DEPOSIT_MONEY: '&e&lBank | &7You deposited ${0} into {1}''s island bank.'
 ADMIN_DEPOSIT_MONEY_NAME: '&e&lBank | &7You deposited ${0} into the bank of the island {1}.'

@@ -828,3 +828,33 @@ WITHDRAWN_MONEY_NAME: '&e&lBanque | &7Vous avez retiré {0}$ du compte de l''îl
 WORLD_NOT_ENABLED: '&e&lWorlds | &7The {0} world is not enabled on the server.'
 WORLD_NOT_GENERATED: '&e&lWorlds | &7The {0} world is not generated yet!'
 WORLD_NOT_UNLOCKED: '&e&lMondes | &7Le monde {0} n''a pas encore été dévérouillé !'
+ADD_FRIEND_ANNOUNCEMENT: '&7&l« &e&lSH &8&l» &e{0} &7a passé &e{1} &7en &aAmi&7.'
+REMOVE_FRIEND_ANNOUNCEMENT: '&7&l« &e&lSH &8&l» &e{0} &7a retiré l''Ami &e{1}&7.'
+COOP_LEFT_ACCESS_ANNOUNCEMENT: '&7&l« &e&lSH &8&l» &e{0} &7a quitté son accès Coop à l''île.'
+FRIEND_LEFT_ACCESS_ANNOUNCEMENT: '&7&l« &e&lSH &8&l» &e{0} &7a quitté les Amis de l''île.'
+ENTER_ISLAND_AS_COOP:
+  action-bar:
+    text: '&7Île de &e{0} &8· &7vous êtes &eCoop'
+ENTER_ISLAND_AS_FRIEND:
+  action-bar:
+    text: '&7Île de &e{0} &8· &7vous êtes &aAmi'
+FRIEND_BANNED_PLAYER: '&7&l« &c&lSH &8&l» &7Ce joueur est banni de l''île et ne peut pas être Ami.'
+FRIENDS_LIMIT_EXCEED: '&7&l« &c&lSH &8&l» &7L''île a déjà son nombre maximal d''Amis.'
+FRIEND_CHAT_INPUT: '&7&l« &e&lSH &8&l» &7Écrivez le pseudo du nouvel Ami, ou &eannuler&7.'
+FRIEND_CHAT_INPUT_CANCELLED: '&7&l« &e&lSH &8&l» &7L''ajout d''un Ami est annulé.'
+FRIEND_CHAT_INPUT_TIMEOUT: '&7&l« &c&lSH &8&l» &7Temps écoulé, aucun Ami n''a été ajouté.'
+ISLAND_PROTECTED_COOP: '&7&l« &c&lSH &8&l» &7Les Coops de cette île n''ont pas ce droit.'
+ISLAND_PROTECTED_FRIEND: '&7&l« &c&lSH &8&l» &7Les Amis de cette île n''ont pas ce droit.'
+JOINED_ISLAND_AS_FRIEND: |-
+  &7&l« &e&lSH &8&l» &7Vous êtes &aAmi &7de l'île de &e{0}&7.
+  &7&l« &e&lSH &8&l» &7Il reste même déconnecté, quittez-le dans &e/is acces&7.
+JOINED_ISLAND_AS_FRIEND_NAME: |-
+  &7&l« &e&lSH &8&l» &7Vous êtes &aAmi &7de l'île &e{0}&7.
+  &7&l« &e&lSH &8&l» &7Il reste même déconnecté, quittez-le dans &e/is acces&7.
+LEFT_ISLAND_FRIEND: '&7&l« &e&lSH &8&l» &7Vous n''êtes plus Ami de l''île de &e{0}&7.'
+LEFT_ISLAND_FRIEND_NAME: '&7&l« &e&lSH &8&l» &7Vous n''êtes plus Ami de l''île &e{0}&7.'
+LEFT_ISLAND_ACCESS: '&7&l« &e&lSH &8&l» &7Vous n''avez plus accès à l''île de &e{0}&7.'
+NO_ADD_FRIEND_PERMISSION: '&7&l« &c&lSH &8&l» &7Vous devez être &e{0} &7pour ajouter un Ami.'
+NO_REMOVE_FRIEND_PERMISSION: '&7&l« &c&lSH &8&l» &7Vous devez être &e{0} &7pour retirer un Ami.'
+PLAYER_ALREADY_FRIEND: '&7&l« &c&lSH &8&l» &7Ce joueur est déjà Ami de l''île.'
+PLAYER_IS_FRIEND: '&7&l« &c&lSH &8&l» &e{0} &7est Ami, retirez-le dans &e/is acces&7.'

@@ -25,6 +25,7 @@ import com.bgsoftware.superiorskyblock.core.logging.Log;
 import com.bgsoftware.superiorskyblock.core.values.BlockValue;
 import com.bgsoftware.superiorskyblock.external.placeholders.PlaceholdersProvider;
 import com.bgsoftware.superiorskyblock.island.IslandUtils;
+import com.bgsoftware.superiorskyblock.island.SIsland;
 import com.bgsoftware.superiorskyblock.island.privilege.IslandPrivileges;
 import com.bgsoftware.superiorskyblock.island.role.SPlayerRole;
 import com.bgsoftware.superiorskyblock.player.chat.ChatStates;
@@ -211,7 +212,7 @@ public class PlaceholdersServiceImpl implements PlaceholdersService, IService {
                     .put("friends", (island, superiorPlayer) ->
                             Formatters.COMMA_FORMATTER.format(island.getFriends().stream().map(SuperiorPlayer::getName)))
                     .put("friends_count", (island, superiorPlayer) ->
-                            island.getFriends().size() + "")
+                            (island instanceof SIsland ? ((SIsland) island).getFriendsCount() : island.getFriends().size()) + "")
                     .put("friends_limit", (island, superiorPlayer) ->
                             island.getFriendsLimit() + "")
                     .put("home", (island, superiorPlayer) -> {

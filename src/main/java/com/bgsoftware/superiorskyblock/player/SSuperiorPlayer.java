@@ -66,6 +66,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -89,7 +90,8 @@ public class SSuperiorPlayer implements SuperiorPlayer {
 
     private final Map<MissionReference, Counter> completedMissions = new ConcurrentHashMap<>();
     private final List<UUID> pendingInvites = new LinkedList<>();
-    private final List<Island> coopIslands = new LinkedList<>();
+    // Read by menus built off the main thread and changed from other players' region threads.
+    private final List<Island> coopIslands = new CopyOnWriteArrayList<>();
     private final Set<Island> friendIslands = ConcurrentHashMap.newKeySet();
 
     private final UUID uuid;
