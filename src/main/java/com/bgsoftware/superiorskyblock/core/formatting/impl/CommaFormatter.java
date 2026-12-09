@@ -19,7 +19,8 @@ public class CommaFormatter implements IFormatter<Stream<String>> {
     public String format(Stream<String> values) {
         StringBuilder stringBuilder = new StringBuilder();
         values.forEach(value -> stringBuilder.append(", ").append(value));
-        return stringBuilder.substring(2);
+        // An empty list (no coop, no friend) gives an empty text.
+        return stringBuilder.length() == 0 ? "" : stringBuilder.substring(2);
     }
 
 }
