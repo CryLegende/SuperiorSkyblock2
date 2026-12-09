@@ -72,6 +72,10 @@ default-values:
   # Set the default coop limit of all islands.
   coop-limit: 8
 
+  # Set the friends limit of all islands. Friends keep their access when they log out and across restarts.
+  # Set to -1 for no limit.
+  friends-limit: 3
+
   # Set the default crop-growth multiplier of all islands.
   crop-growth: 1
 
@@ -239,6 +243,13 @@ island-roles:
       - USE
       - VILLAGER_TRADING
       - WIND_CHARGE
+
+  # This role is given to friends of the island: players that keep their access when they log out
+  # and across restarts. Friends have all the permissions of co-op players, and the ones listed here.
+  # This section is optional.
+  friend:
+    name: 'Friend'
+    permissions: [ ]
 
   # The roles ladder for island members.
   # All the island member roles go here.

@@ -217,6 +217,42 @@ public class DelegateIsland implements Island {
     }
 
     @Override
+    public void addFriend(SuperiorPlayer superiorPlayer, @Nullable SuperiorPlayer addedBy) {
+        this.handle.addFriend(superiorPlayer, addedBy);
+    }
+
+    @Override
+    public void removeFriend(SuperiorPlayer superiorPlayer) {
+        this.handle.removeFriend(superiorPlayer);
+    }
+
+    @Override
+    public boolean isFriend(SuperiorPlayer superiorPlayer) {
+        return this.handle.isFriend(superiorPlayer);
+    }
+
+    @Override
+    public List<SuperiorPlayer> getFriends() {
+        return this.handle.getFriends();
+    }
+
+    @Override
+    public long getFriendTime(SuperiorPlayer superiorPlayer) {
+        return this.handle.getFriendTime(superiorPlayer);
+    }
+
+    @Override
+    @Nullable
+    public SuperiorPlayer getFriendAddedBy(SuperiorPlayer superiorPlayer) {
+        return this.handle.getFriendAddedBy(superiorPlayer);
+    }
+
+    @Override
+    public int getFriendsLimit() {
+        return this.handle.getFriendsLimit();
+    }
+
+    @Override
     public void setPlayerInside(SuperiorPlayer superiorPlayer, boolean inside) {
         this.handle.setPlayerInside(superiorPlayer, inside);
     }

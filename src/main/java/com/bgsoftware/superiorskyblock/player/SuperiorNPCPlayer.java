@@ -309,6 +309,11 @@ public class SuperiorNPCPlayer implements SuperiorPlayer, ObjectsPool.Releasable
     }
 
     @Override
+    public List<Island> getFriendIslands() {
+        return Collections.emptyList();
+    }
+
+    @Override
     public ChatState getChatState() {
         return ChatStates.GLOBAL;
     }

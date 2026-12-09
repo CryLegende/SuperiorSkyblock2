@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit;
 
 public enum Message {
 
+    ADD_FRIEND_ANNOUNCEMENT,
     ADMIN_ADD_PLAYER,
     ADMIN_ADD_PLAYER_NAME,
     ADMIN_DEPOSIT_MONEY,
@@ -327,6 +328,7 @@ public enum Message {
     COMMAND_USAGE,
     COOP_ANNOUNCEMENT,
     COOP_BANNED_PLAYER,
+    COOP_LEFT_ACCESS_ANNOUNCEMENT,
     COOP_LIMIT_EXCEED,
     CREATE_ISLAND,
     CREATE_ISLAND_FAILURE,
@@ -362,6 +364,8 @@ public enum Message {
     DISBAND_SET,
     DISBAND_SET_ALL,
     DISBAND_SET_OTHER,
+    ENTER_ISLAND_AS_COOP,
+    ENTER_ISLAND_AS_FRIEND,
     ENTER_PVP_ISLAND,
     EXPELLED_PLAYER,
     FORMAT_BILLION,
@@ -377,6 +381,12 @@ public enum Message {
     FORMAT_SECOND_NAME,
     FORMAT_THOUSANDS,
     FORMAT_TRILLION,
+    FRIENDS_LIMIT_EXCEED,
+    FRIEND_BANNED_PLAYER,
+    FRIEND_CHAT_INPUT,
+    FRIEND_CHAT_INPUT_CANCELLED,
+    FRIEND_CHAT_INPUT_TIMEOUT,
+    FRIEND_LEFT_ACCESS_ANNOUNCEMENT,
     GENERATOR_CLEARED,
     GENERATOR_CLEARED_ALL,
     GENERATOR_CLEARED_NAME,
@@ -523,6 +533,8 @@ public enum Message {
     ISLAND_PREVIEW_SET,
     ISLAND_PREVIEW_START,
     ISLAND_PROTECTED,
+    ISLAND_PROTECTED_COOP,
+    ISLAND_PROTECTED_FRIEND,
     ISLAND_PROTECTED_OPPED,
     ISLAND_TEAM_STATUS_FOOTER,
     ISLAND_TEAM_STATUS_HEADER,
@@ -540,6 +552,8 @@ public enum Message {
     JOINED_ISLAND,
     JOINED_ISLAND_AS_COOP,
     JOINED_ISLAND_AS_COOP_NAME,
+    JOINED_ISLAND_AS_FRIEND,
+    JOINED_ISLAND_AS_FRIEND_NAME,
     JOINED_ISLAND_NAME,
     JOIN_ADMIN_ANNOUNCEMENT,
     JOIN_ANNOUNCEMENT,
@@ -554,8 +568,11 @@ public enum Message {
     LEAVE_ANNOUNCEMENT,
     LEAVE_ISLAND_AS_LEADER,
     LEFT_ISLAND,
+    LEFT_ISLAND_ACCESS,
     LEFT_ISLAND_COOP,
     LEFT_ISLAND_COOP_NAME,
+    LEFT_ISLAND_FRIEND,
+    LEFT_ISLAND_FRIEND_NAME,
     LOCAL_CHAT_FORMAT,
     LOCK_WORLD_ANNOUNCEMENT_ALL,
     LOCK_WORLD_ANNOUNCEMENT_NAME,
@@ -589,6 +606,7 @@ public enum Message {
     NOT_ENOUGH_MONEY_TO_DEPOSIT,
     NOT_ENOUGH_MONEY_TO_UPGRADE,
     NOT_ENOUGH_MONEY_TO_WARP,
+    NO_ADD_FRIEND_PERMISSION,
     NO_BAN_PERMISSION,
     NO_CLOSE_BYPASS,
     NO_CLOSE_PERMISSION,
@@ -612,6 +630,7 @@ public enum Message {
     NO_PROMOTE_PERMISSION,
     NO_RANKUP_PERMISSION,
     NO_RATINGS_PERMISSION,
+    NO_REMOVE_FRIEND_PERMISSION,
     NO_SET_BIOME_PERMISSION,
     NO_SET_DISCORD_PERMISSION,
     NO_SET_HOME_PERMISSION,
@@ -645,9 +664,11 @@ public enum Message {
     PLACEHOLDER_YES,
     PLAYER_ALREADY_BANNED,
     PLAYER_ALREADY_COOP,
+    PLAYER_ALREADY_FRIEND,
     PLAYER_ALREADY_IN_ISLAND,
     PLAYER_ALREADY_IN_ROLE,
     PLAYER_EXPEL_BYPASS,
+    PLAYER_IS_FRIEND,
     PLAYER_JOIN_ANNOUNCEMENT,
     PLAYER_NOT_BANNED,
     PLAYER_NOT_COOP,
@@ -677,6 +698,7 @@ public enum Message {
     RECALC_PROCCESS_REQUEST,
     RELOAD_COMPLETED,
     RELOAD_PROCCESS_REQUEST,
+    REMOVE_FRIEND_ANNOUNCEMENT,
     RESET_WORLD_SUCCEED,
     RESET_WORLD_SUCCEED_ALL,
     RESET_WORLD_SUCCEED_NAME,
@@ -905,6 +927,12 @@ public enum Message {
 
             try (InputStream langResourceStream = plugin.getResource("lang/" + langFile.getName())) {
                 cfg.syncWithConfig(langFile, langResourceStream == null ? plugin.getResource("lang/en-US.yml") : langResourceStream, IGNORED_SECTIONS);
+                // Messages that are missing from a translation fall back to English.
+                if (langResourceStream != null && !langFile.getName().equals("en-US.yml")) {
+                    try (InputStream englishResourceStream = plugin.getResource("lang/en-US.yml")) {
+                        cfg.syncWithConfig(langFile, englishResourceStream, IGNORED_SECTIONS);
+                    }
+                }
             } catch (Exception error) {
                 Log.error(error, "An unexpected error occurred while saving lang file ", langFile.getName(), ":");
             }

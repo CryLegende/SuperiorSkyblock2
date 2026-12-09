@@ -90,6 +90,7 @@ public class IslandBuilderImpl implements Island.Builder {
     public final EnumerateMap<Dimension, WorldPosition> islandHomes = new EnumerateMap<>(Dimension.values());
     public final List<SuperiorPlayer> members = new LinkedList<>();
     public final List<SuperiorPlayer> bannedPlayers = new LinkedList<>();
+    public final Map<SuperiorPlayer, SIsland.FriendInfo> friends = new LinkedHashMap<>();
     public final Map<SuperiorPlayer, PlayerPrivilegeNode> playerPermissions = new LinkedHashMap<>();
     public final Map<IslandPrivilege, Integer> rolePermissions = new LinkedHashMap<>();
     public final Map<String, Integer> upgrades = new LinkedHashMap<>();
@@ -400,6 +401,12 @@ public class IslandBuilderImpl implements Island.Builder {
     @Override
     public List<SuperiorPlayer> getBannedPlayers() {
         return Collections.unmodifiableList(this.bannedPlayers);
+    }
+
+    public Island.Builder addFriend(SuperiorPlayer superiorPlayer, @Nullable SuperiorPlayer addedBy, long friendTime) {
+        Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
+        this.friends.put(superiorPlayer, new SIsland.FriendInfo(addedBy, friendTime));
+        return this;
     }
 
     @Override

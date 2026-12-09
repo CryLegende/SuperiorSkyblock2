@@ -238,13 +238,16 @@ public interface Island extends Comparable<Island>, IMissionsHolder, IPersistent
 
     /**
      * Check whether a player is a co-op member of the island.
+     * Returns true both for temporary co-op members and for friends of the island.
+     * Use {@link #isFriend(SuperiorPlayer)} to tell them apart.
      *
      * @param superiorPlayer The player to check.
      */
     boolean isCoop(SuperiorPlayer superiorPlayer);
 
     /**
-     * Get the list of all co-op players.
+     * Get the list of all temporary co-op players.
+     * Friends of the island are not included, see {@link #getFriends()}.
      */
     List<SuperiorPlayer> getCoopPlayers();
 
@@ -264,6 +267,60 @@ public interface Island extends Comparable<Island>, IMissionsHolder, IPersistent
      * @param coopLimit The coop players limit to set.
      */
     void setCoopLimit(int coopLimit);
+
+    /**
+     * Add a player to the island as a friend.
+     * Friends keep their access to the island when they log out, when no island member is online and
+     * across restarts. A friend is also a co-op member of the island, see {@link #isCoop(SuperiorPlayer)}.
+     * If the player is a temporary co-op member of the island, he stops being one.
+     *
+     * @param superiorPlayer The player to add.
+     * @param addedBy        The player that added him, or null if he was added by the console.
+     */
+    void addFriend(SuperiorPlayer superiorPlayer, @Nullable SuperiorPlayer addedBy);
+
+    /**
+     * Remove a player from being a friend of the island.
+     *
+     * @param superiorPlayer The player to remove.
+     */
+    void removeFriend(SuperiorPlayer superiorPlayer);
+
+    /**
+     * Check whether a player is a friend of the island.
+     *
+     * @param superiorPlayer The player to check.
+     */
+    boolean isFriend(SuperiorPlayer superiorPlayer);
+
+    /**
+     * Get the list of all friends of the island, oldest first.
+     * The returned list is unmodifiable.
+     */
+    List<SuperiorPlayer> getFriends();
+
+    /**
+     * Get the time a player was added as a friend of the island.
+     *
+     * @param superiorPlayer The player to check.
+     * @return The time in milliseconds, or 0 if the player is not a friend of the island.
+     */
+    long getFriendTime(SuperiorPlayer superiorPlayer);
+
+    /**
+     * Get the player that added a player as a friend of the island.
+     *
+     * @param superiorPlayer The player to check.
+     * @return The player that added him, or null if he is not a friend or was added by the console.
+     */
+    @Nullable
+    SuperiorPlayer getFriendAddedBy(SuperiorPlayer superiorPlayer);
+
+    /**
+     * Get the friends limit of the island.
+     * A negative value means there is no limit.
+     */
+    int getFriendsLimit();
 
     /**
      * Update status of a player if he's inside the island or not.

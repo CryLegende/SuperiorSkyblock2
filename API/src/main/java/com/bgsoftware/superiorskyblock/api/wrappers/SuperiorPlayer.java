@@ -388,6 +388,11 @@ public interface SuperiorPlayer extends IMissionsHolder, IPersistentDataHolder, 
     List<Island> getCoopIslands();
 
     /**
+     * Get all islands that the player is a friend of.
+     */
+    List<Island> getFriendIslands();
+
+    /**
      * Get the ChatState of the player;
      */
     ChatState getChatState();

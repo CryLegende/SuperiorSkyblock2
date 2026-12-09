@@ -111,6 +111,28 @@ public class IslandsDatabaseBridge {
         });
     }
 
+    public static void addFriend(Island island, SuperiorPlayer superiorPlayer, UUID addedBy, long friendTime) {
+        runOperationIfRunning(island.getDatabaseBridge(), databaseBridge -> {
+            try (ObjectsPools.Batch<DBColumn> pool = ObjectsPools.DB_COLUMN_BATCH.obtain()) {
+                databaseBridge.insertObject("islands_friends",
+                        pool.obtain().withNameAndValue("island", island.getUniqueId().toString()),
+                        pool.obtain().withNameAndValue("player", superiorPlayer.getUniqueId().toString()),
+                        pool.obtain().withNameAndValue("added_by", addedBy.toString()),
+                        pool.obtain().withNameAndValue("friend_time", friendTime)
+                );
+            }
+        });
+    }
+
+    public static void removeFriend(Island island, SuperiorPlayer superiorPlayer) {
+        runOperationIfRunning(island.getDatabaseBridge(), databaseBridge -> {
+            try (ObjectsPools.Batch<DBColumn> pool = ObjectsPools.DB_COLUMN_BATCH.obtain()) {
+                DBColumn column = pool.obtain().withNameAndValue("player", superiorPlayer.getUniqueId().toString());
+                databaseBridge.deleteObject("islands_friends", createFilter(pool, "island", island, column));
+            }
+        });
+    }
+
     public static void saveCoopLimit(Island island) {
         updateIslandSettingsValue(island, "coops_limit", island.getCoopLimit());
     }
@@ -824,6 +846,8 @@ public class IslandsDatabaseBridge {
                 databaseBridge.deleteObject("islands_bans", islandFilter);
             if (!island.getBlocksLimits().isEmpty())
                 databaseBridge.deleteObject("islands_block_limits", islandFilter);
+            if (!island.getFriends().isEmpty())
+                databaseBridge.deleteObject("islands_friends", islandFilter);
             if (!island.isPersistentDataContainerEmpty())
                 databaseBridge.deleteObject("islands_custom_data", islandFilter);
             if (island.getChest().length > 0)

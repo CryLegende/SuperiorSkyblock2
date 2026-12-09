@@ -208,6 +208,12 @@ public class PlaceholdersServiceImpl implements PlaceholdersService, IService {
                             island.getMobDropsMultiplier() + "")
                     .put("exists", (island, superiorPlayer) ->
                             Formatters.BOOLEAN_FORMATTER.format(island != null, superiorPlayer.getUserLocale()))
+                    .put("friends", (island, superiorPlayer) ->
+                            Formatters.COMMA_FORMATTER.format(island.getFriends().stream().map(SuperiorPlayer::getName)))
+                    .put("friends_count", (island, superiorPlayer) ->
+                            island.getFriends().size() + "")
+                    .put("friends_limit", (island, superiorPlayer) ->
+                            island.getFriendsLimit() + "")
                     .put("home", (island, superiorPlayer) -> {
                         WorldInfo worldInfo = getDefaultWorldInfo(island);
                         return Formatters.LOCATION_FORMATTER.format(island.getIslandHomePosition(worldInfo.getDimension()).toLocation(worldInfo));
@@ -220,6 +226,8 @@ public class PlaceholdersServiceImpl implements PlaceholdersService, IService {
                             island.getIslandHomePosition(getDefaultWorldDimension()).getZ() + "")
                     .put("is_coop", (island, superiorPlayer) ->
                             Formatters.BOOLEAN_FORMATTER.format(island.isCoop(superiorPlayer), superiorPlayer.getUserLocale()))
+                    .put("is_friend", (island, superiorPlayer) ->
+                            Formatters.BOOLEAN_FORMATTER.format(island.isFriend(superiorPlayer), superiorPlayer.getUserLocale()))
                     .put("is_leader", (island, superiorPlayer) ->
                             Formatters.BOOLEAN_FORMATTER.format(island.getOwner().equals(superiorPlayer), superiorPlayer.getUserLocale()))
                     .put("is_member", (island, superiorPlayer) ->

@@ -787,6 +787,14 @@ public class RegionManagerServiceImpl implements RegionManagerService, IService 
 
         toIsland.setPlayerInside(superiorPlayer, true);
 
+        if (!toIsland.isMember(superiorPlayer)) {
+            if (toIsland.isFriend(superiorPlayer)) {
+                Message.ENTER_ISLAND_AS_FRIEND.send(superiorPlayer, toIsland.getOwner().getName(), toIsland.getName());
+            } else if (toIsland.isCoop(superiorPlayer)) {
+                Message.ENTER_ISLAND_AS_COOP.send(superiorPlayer, toIsland.getOwner().getName(), toIsland.getName());
+            }
+        }
+
         if (!toIsland.isMember(superiorPlayer) && toIsland.hasSettingsEnabled(IslandFlags.PVP)) {
             Message.ENTER_PVP_ISLAND.send(superiorPlayer);
             if (plugin.getSettings().isImmuneToPvPWhenTeleport()) {

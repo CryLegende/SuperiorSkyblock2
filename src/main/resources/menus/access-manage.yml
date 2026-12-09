@@ -1,0 +1,68 @@
+######################################################
+##                                                  ##
+##                SuperiorSkyblock 2                ##
+##                Developed by Ome_R                ##
+##                                                  ##
+######################################################
+
+
+title: '&l{0}'
+previous-menu: true
+
+pattern:
+  - '$ $ $ $ $ $ $ $ $'
+  - '$ # # # @ # # # $'
+  - '$ # % # ^ # & # $'
+  - '$ $ $ $ $ $ $ $ $'
+
+# The buttons of this menu. A button is hidden when the viewer may not use it.
+player: '@'
+player-permissions: '%'
+make-friend: '^'
+remove: '&'
+
+# The text used for {1} in the player item. For friends, {0} is the player that added him and {1} the date.
+status:
+  friend: '&aFriend, added by {0} on {1}'
+  coop: '&eCoop until he logs out'
+  custom: '&bIndividual permissions'
+  none: '&7No access'
+
+items:
+  '$':
+    type: BLACK_STAINED_GLASS_PANE
+    name: '&f'
+  '@':
+    type: PLAYER_HEAD
+    name: '&e{0}'
+    lore:
+      - '{1}'
+  '%':
+    type: WRITABLE_BOOK
+    name: '&ePermissions of this player'
+    lore:
+      - '&7Choose what {0} may do on your island.'
+  '^':
+    type: GOLDEN_APPLE
+    name: '&aMake a friend'
+    lore:
+      - '&7{0} keeps his access when he logs out.'
+  '&':
+    type: BARRIER
+    name: '&cRemove'
+    lore:
+      - '&7{0} loses his access to your island.'
+
+sounds:
+  '%':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '^':
+    type: ENTITY_EXPERIENCE_ORB_PICKUP
+    volume: 0.2
+    pitch: 1
+  '&':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1

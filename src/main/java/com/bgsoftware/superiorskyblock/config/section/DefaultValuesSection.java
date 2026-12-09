@@ -45,6 +45,11 @@ public class DefaultValuesSection extends SettingsContainerHolder implements Set
     }
 
     @Override
+    public int getFriendsLimit() {
+        return getContainer().defaultFriendsLimit;
+    }
+
+    @Override
     public double getCropGrowth() {
         return getContainer().defaultCropGrowth;
     }

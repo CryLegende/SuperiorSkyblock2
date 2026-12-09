@@ -131,6 +131,13 @@ public class SQLDatabase {
                 new Column("`limit`", "INTEGER")
         );
 
+        DBSession.createTable("islands_friends",
+                new Column("island", "UUID"),
+                new Column("player", "UUID"),
+                new Column("added_by", "UUID"),
+                new Column("friend_time", "BIGINT")
+        );
+
         DBSession.createTable("islands_flags",
                 new Column("island", "UUID"),
                 new Column("name", "UNIQUE_TEXT"),

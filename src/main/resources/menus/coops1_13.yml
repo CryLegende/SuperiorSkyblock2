@@ -14,19 +14,22 @@ pattern:
   - '@ @ @ @ @ @ @ @ @'
   - '@ @ @ @ @ @ @ @ @'
   - '$ $ $ $ $ $ $ $ $'
-  - '# # % # * # ^ # #'
+  - '# # % # * # ^ # +'
 
 slots: '@'
 previous-page: '%'
 current-page: '*'
 next-page: '^'
+add-player: '+'
 
 items:
   '@':
     type: PLAYER_HEAD
     name: '&e{0}'
     lore:
-      - '&7Click to uncoop the player.'
+      - '&7Coop until he logs out.'
+      - ''
+      - '&7Click to manage this coop.'
   '%':
     type: PAPER
     name: '{0}Previous Page'
@@ -41,6 +44,11 @@ items:
   '$':
     type: BLACK_STAINED_GLASS_PANE
     name: '&f'
+  '+':
+    type: EMERALD
+    name: '&aAdd a coop'
+    lore:
+      - '&7Pick a player on your island.'
 
 sounds:
   '@':

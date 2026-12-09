@@ -1,0 +1,109 @@
+######################################################
+##                                                  ##
+##                SuperiorSkyblock 2                ##
+##                Developed by Ome_R                ##
+##                                                  ##
+######################################################
+
+
+title: '&lIsland Players'
+previous-menu: true
+
+pattern:
+  - '# # # # # # # # #'
+  - '# @ # % # ^ # & #'
+  - '# # * # ~ # + # #'
+  - '# # # # - # # # #'
+
+members: '@'
+friends: '%'
+coops: '^'
+custom-access: '&'
+banned-players: '*'
+role-permissions: '~'
+my-access: '+'
+
+items:
+  '#':
+    type: BLACK_STAINED_GLASS_PANE
+    name: '&f'
+  '@':
+    type: PLAYER_HEAD
+    name: '&eMembers &7({0}/{1})'
+    lore:
+      - '&7The players of your island.'
+  '%':
+    type: GOLDEN_APPLE
+    name: '&eFriends &7({0}/{1})'
+    lore:
+      - '&7Players that keep their access'
+      - '&7when they log out.'
+  '^':
+    type: APPLE
+    name: '&eCoops &7({0}/{1})'
+    lore:
+      - '&7Players with an access until'
+      - '&7they log out.'
+  '&':
+    type: WRITABLE_BOOK
+    name: '&eCustom Access &7({0})'
+    lore:
+      - '&7Players with individual permissions.'
+  '*':
+    type: BARRIER
+    name: '&eBanned Players &7({0})'
+    lore:
+      - '&7Players banned from your island.'
+  '~':
+    type: ENDER_PEARL
+    name: '&eRole Permissions'
+    lore:
+      - '&7What every role may do on your island.'
+  '+':
+    type: COMPASS
+    name: '&eMy Access Elsewhere &7({0})'
+    lore:
+      - '&7Islands where you are a friend or a coop.'
+  '-':
+    type: ARROW
+    name: '&cBack'
+
+sounds:
+  '@':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '%':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '^':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '&':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '*':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '~':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '+':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '-':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+
+# The back item runs these commands. "back" goes back to the previous menu.
+# Any command can be used instead, for example: '[player] menu open island'
+commands:
+  '-':
+    - 'back'

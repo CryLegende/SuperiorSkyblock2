@@ -285,6 +285,11 @@ public class DelegateSuperiorPlayer implements SuperiorPlayer {
     }
 
     @Override
+    public List<Island> getFriendIslands() {
+        return this.handle.getFriendIslands();
+    }
+
+    @Override
     public PlayerRole getPlayerRole() {
         return this.handle.getPlayerRole();
     }

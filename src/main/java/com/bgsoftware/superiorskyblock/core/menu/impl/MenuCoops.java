@@ -9,6 +9,7 @@ import com.bgsoftware.superiorskyblock.core.menu.AbstractPagedMenu;
 import com.bgsoftware.superiorskyblock.core.menu.MenuIdentifiers;
 import com.bgsoftware.superiorskyblock.core.menu.MenuParseResult;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.CoopsPagedObjectButton;
+import com.bgsoftware.superiorskyblock.core.menu.button.impl.OpenAddPlayerButton;
 import com.bgsoftware.superiorskyblock.core.menu.parser.MenuParserImpl;
 import com.bgsoftware.superiorskyblock.core.menu.view.AbstractPagedMenuView;
 import com.bgsoftware.superiorskyblock.core.menu.view.IIslandMenuView;
@@ -36,7 +37,15 @@ public class MenuCoops extends AbstractPagedMenu<MenuCoops.View, IslandViewArgs,
     public static MenuCoops createInstance() {
         MenuParseResult<View> menuParseResult = MenuParserImpl.getInstance().loadMenu("coops.yml",
                 null, new CoopsPagedObjectButton.Builder());
-        return menuParseResult == null ? null : new MenuCoops(menuParseResult);
+
+        if (menuParseResult == null)
+            return null;
+
+        menuParseResult.getLayoutBuilder().mapButtons(MenuParserImpl.getInstance().parseButtonSlots(
+                        menuParseResult.getConfig(), "add-player", menuParseResult.getPatternSlots()),
+                new OpenAddPlayerButton.Builder<>());
+
+        return new MenuCoops(menuParseResult);
     }
 
     public static class View extends AbstractPagedMenuView<MenuCoops.View, IslandViewArgs, SuperiorPlayer> implements IIslandMenuView {

@@ -110,6 +110,38 @@ public class IslandsDeserializer {
         });
     }
 
+    public static void deserializeFriends(DatabaseBridge databaseBridge, DatabaseCache<Island.Builder> databaseCache) {
+        databaseBridge.loadAllObjects("islands_friends", friendsRow -> {
+            DatabaseResult friends = new DatabaseResult(friendsRow);
+
+            Optional<UUID> uuid = friends.getUUID("island");
+            if (!uuid.isPresent()) {
+                Log.warn("Cannot load island friends for null islands, skipping...");
+                return;
+            }
+
+            Optional<UUID> playerUUID = friends.getUUID("player");
+            if (!playerUUID.isPresent()) {
+                Log.warn("Cannot load island friends with invalid uuids for ", uuid.get(), ", skipping...");
+                return;
+            }
+
+            SuperiorPlayer superiorPlayer = plugin.getPlayers().getSuperiorPlayer(playerUUID.get(), false);
+            if (superiorPlayer == null) {
+                Log.warn("Cannot load island friend with unrecognized uuid: " + playerUUID.get() + ", skipping...");
+                return;
+            }
+
+            SuperiorPlayer addedBy = friends.getUUID("added_by")
+                    .map(addedByUUID -> plugin.getPlayers().getSuperiorPlayer(addedByUUID, false))
+                    .orElse(null);
+            long friendTime = friends.getLong("friend_time").orElse(System.currentTimeMillis());
+
+            IslandBuilderImpl builder = (IslandBuilderImpl) lookupIsland(databaseCache, uuid.get(), "islands_friends");
+            builder.addFriend(superiorPlayer, addedBy, friendTime);
+        });
+    }
+
     public static void deserializeVisitors(DatabaseBridge databaseBridge, DatabaseCache<Island.Builder> databaseCache) {
         databaseBridge.loadAllObjects("islands_visitors", visitorsRow -> {
             DatabaseResult visitors = new DatabaseResult(visitorsRow);

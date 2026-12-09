@@ -80,6 +80,11 @@ public class CmdCoop implements IPermissibleCommand {
             return;
         }
 
+        if (island.isFriend(targetPlayer)) {
+            Message.PLAYER_ALREADY_FRIEND.send(superiorPlayer);
+            return;
+        }
+
         if (island.isCoop(targetPlayer)) {
             Message.PLAYER_ALREADY_COOP.send(superiorPlayer);
             return;

@@ -1,0 +1,61 @@
+######################################################
+##                                                  ##
+##                SuperiorSkyblock 2                ##
+##                Developed by Ome_R                ##
+##                                                  ##
+######################################################
+
+
+title: '&lCustom Access ({0})'
+previous-menu: true
+
+pattern:
+  - '@ @ @ @ @ @ @ @ @'
+  - '@ @ @ @ @ @ @ @ @'
+  - '@ @ @ @ @ @ @ @ @'
+  - '@ @ @ @ @ @ @ @ @'
+  - '$ $ $ $ $ $ $ $ $'
+  - '# # % # * # ^ # #'
+
+slots: '@'
+previous-page: '%'
+current-page: '*'
+next-page: '^'
+
+# The lines that replace {1} (granted privileges) and {2} (removed privileges).
+# {0} is the name of the privilege, as shown in the permissions menu.
+granted-format: '&a + &7{0}'
+removed-format: '&c - &7{0}'
+none-format: '&7 None'
+
+items:
+  '@':
+    type: PLAYER_HEAD
+    name: '&e{0}'
+    lore:
+      - '&7Granted privileges:'
+      - '{1}'
+      - '&7Removed privileges:'
+      - '{2}'
+      - ''
+      - '&7Click to manage this player.'
+  '%':
+    type: PAPER
+    name: '{0}Previous Page'
+  '*':
+    type: SUNFLOWER
+    name: '&aCurrent Page'
+    lore:
+      - '&7Page {0}'
+  '^':
+    type: PAPER
+    name: '{0}Next Page'
+  '$':
+    type: BLACK_STAINED_GLASS_PANE
+    name: '&f'
+
+sounds:
+  '@':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1

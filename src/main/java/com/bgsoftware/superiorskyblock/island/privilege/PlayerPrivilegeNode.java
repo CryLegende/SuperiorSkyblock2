@@ -6,7 +6,7 @@ import com.bgsoftware.superiorskyblock.api.island.IslandPrivilege;
 import com.bgsoftware.superiorskyblock.api.island.PlayerRole;
 import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer;
 import com.bgsoftware.superiorskyblock.core.collections.EnumerateMap;
-import com.bgsoftware.superiorskyblock.island.role.SPlayerRole;
+import com.bgsoftware.superiorskyblock.island.IslandUtils;
 import com.google.common.base.Preconditions;
 
 public class PlayerPrivilegeNode extends PrivilegeNodeAbstract {
@@ -57,8 +57,7 @@ public class PlayerPrivilegeNode extends PrivilegeNodeAbstract {
         if (cachedStatus != PrivilegeStatus.DEFAULT)
             return cachedStatus;
 
-        PlayerRole playerRole = island.isMember(superiorPlayer) ? superiorPlayer.getPlayerRole() :
-                island.isCoop(superiorPlayer) ? SPlayerRole.coopRole() : SPlayerRole.guestRole();
+        PlayerRole playerRole = IslandUtils.getPlayerRole(island, superiorPlayer);
 
         return island.hasPermission(playerRole, islandPrivilege) ? PrivilegeStatus.ENABLED : PrivilegeStatus.DISABLED;
     }
@@ -87,7 +86,7 @@ public class PlayerPrivilegeNode extends PrivilegeNodeAbstract {
 
         @Override
         protected PrivilegeStatus getStatus(IslandPrivilege islandPrivilege) {
-            PlayerRole playerRole = island.isMember(superiorPlayer) ? superiorPlayer.getPlayerRole() : island.isCoop(superiorPlayer) ? SPlayerRole.coopRole() : SPlayerRole.guestRole();
+            PlayerRole playerRole = IslandUtils.getPlayerRole(island, superiorPlayer);
 
             if (island.hasPermission(playerRole, islandPrivilege))
                 return PrivilegeStatus.ENABLED;

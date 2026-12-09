@@ -11,6 +11,7 @@ import com.bgsoftware.superiorskyblock.api.menu.view.ViewArgs;
 import com.bgsoftware.superiorskyblock.api.world.GameSound;
 import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer;
 import com.bgsoftware.superiorskyblock.core.LazyReference;
+import com.bgsoftware.superiorskyblock.core.formatting.Formatters;
 import com.bgsoftware.superiorskyblock.core.menu.parser.MenuParserImpl;
 import com.bgsoftware.superiorskyblock.core.itemstack.ItemBuilder;
 import com.bgsoftware.superiorskyblock.core.logging.Log;
@@ -31,10 +32,12 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import java.io.File;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -45,14 +48,25 @@ public class MenuIslandPrivileges extends AbstractPagedMenu<
     private final String noRolePermission;
     private final String exactRolePermission;
     private final String higherRolePermission;
+    private final Map<String, String> privilegesDisplayNames;
 
     private MenuIslandPrivileges(MenuParseResult<View> parseResult, List<IslandPrivilegeInfo> islandPrivileges,
-                                 String noRolePermission, String exactRolePermission, String higherRolePermission) {
+                                 String noRolePermission, String exactRolePermission, String higherRolePermission,
+                                 Map<String, String> privilegesDisplayNames) {
         super(MenuIdentifiers.MENU_ISLAND_PRIVILEGES, parseResult, false);
         this.islandPrivileges = islandPrivileges;
         this.noRolePermission = noRolePermission;
         this.exactRolePermission = exactRolePermission;
         this.higherRolePermission = higherRolePermission;
+        this.privilegesDisplayNames = privilegesDisplayNames;
+    }
+
+    /**
+     * Get the name of a privilege as shown in this menu, without colors.
+     * Privileges that are missing from the menu are shown by their name.
+     */
+    public String getPrivilegeDisplayName(IslandPrivilege islandPrivilege) {
+        return this.privilegesDisplayNames.getOrDefault(islandPrivilege.getName(), islandPrivilege.getName());
     }
 
     public String getNoRolePermission() {
@@ -97,6 +111,7 @@ public class MenuIslandPrivileges extends AbstractPagedMenu<
 
         List<MenuIslandPrivileges.IslandPrivilegeInfo> islandPrivileges = new LinkedList<>();
         Set<String> detectedPrivileges = new HashSet<>();
+        Map<String, String> privilegesDisplayNames = new HashMap<>();
 
         Optional.ofNullable(cfg.getConfigurationSection("permissions")).ifPresent(permissionsSection -> {
             for (String islandPrivilegeName : permissionsSection.getKeys(false)) {
@@ -105,6 +120,11 @@ public class MenuIslandPrivileges extends AbstractPagedMenu<
                         islandPrivileges.add(loadIslandPrivilegeInfo(islandPrivilegeSection, islandPrivilegeName, islandPrivileges.size()));
                     }
                     detectedPrivileges.add(islandPrivilegeName.toUpperCase(Locale.ENGLISH));
+                    String displayName = islandPrivilegeSection.getString("permission-enabled.name");
+                    if (displayName != null) {
+                        privilegesDisplayNames.put(islandPrivilegeName.toUpperCase(Locale.ENGLISH),
+                                Formatters.STRIP_COLOR_FORMATTER.format(Formatters.COLOR_FORMATTER.format(displayName)));
+                    }
                 });
             }
         });
@@ -117,7 +137,7 @@ public class MenuIslandPrivileges extends AbstractPagedMenu<
         }
 
         return new MenuIslandPrivileges(menuParseResult, islandPrivileges, noRolePermission,
-                exactRolePermission, higherRolePermission);
+                exactRolePermission, higherRolePermission, privilegesDisplayNames);
     }
 
     private static IslandPrivilegeInfo loadIslandPrivilegeInfo(ConfigurationSection islandPrivilegeSection, String islandPrivilegeName, int position) {

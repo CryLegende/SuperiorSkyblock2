@@ -47,18 +47,32 @@ public class ProtectionHelper {
     }
 
     public static void sendProtectionMessage(CommandSender sender) {
-        boolean isSpawnIsland;
+        Island island;
         try (ObjectsPools.Wrapper<Location> wrapper = ObjectsPools.LOCATION.obtain()) {
-            Island island = plugin.getGrid().getIslandAt(((Player) sender).getLocation(wrapper.getHandle()));
-            isSpawnIsland = island != null && island.isSpawn();
+            island = plugin.getGrid().getIslandAt(((Player) sender).getLocation(wrapper.getHandle()));
         }
+        boolean isSpawnIsland = island != null && island.isSpawn();
 
         Locale locale = PlayerLocales.getLocale(sender);
 
-        if (!isSpawnIsland)
-            Message.ISLAND_PROTECTED.send(sender, locale);
-        else
+        if (!isSpawnIsland) {
+            // Friends and coops are told that the island decides what they may do.
+            Message protectedMessage = Message.ISLAND_PROTECTED;
+            if (island != null) {
+                SuperiorPlayer superiorPlayer = plugin.getPlayers().getSuperiorPlayer(sender);
+                if (!island.isMember(superiorPlayer)) {
+                    if (island.isFriend(superiorPlayer))
+                        protectedMessage = Message.ISLAND_PROTECTED_FRIEND;
+                    else if (island.isCoop(superiorPlayer))
+                        protectedMessage = Message.ISLAND_PROTECTED_COOP;
+                }
+                if (protectedMessage.isEmpty(locale))
+                    protectedMessage = Message.ISLAND_PROTECTED;
+            }
+            protectedMessage.send(sender, locale);
+        } else {
             Message.SPAWN_PROTECTED.send(sender, locale);
+        }
 
         SuperiorCommand bypassCommand = plugin.getCommands().getAdminCommand("bypass");
         if (CommandsHelper.hasCommandAccess(bypassCommand, sender))

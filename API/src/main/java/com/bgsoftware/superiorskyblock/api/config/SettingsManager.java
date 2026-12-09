@@ -941,6 +941,12 @@ public interface SettingsManager {
         int getCoopLimit();
 
         /**
+         * The friends limit of all islands.
+         * Config-path: default-values.friends-limit
+         */
+        int getFriendsLimit();
+
+        /**
          * The default crop-growth multiplier for new islands.
          * Config-path: default-values.crop-growth
          */

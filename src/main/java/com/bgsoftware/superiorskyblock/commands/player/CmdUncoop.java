@@ -10,6 +10,7 @@ import com.bgsoftware.superiorskyblock.commands.IPermissibleCommand;
 import com.bgsoftware.superiorskyblock.commands.arguments.CommandArguments;
 import com.bgsoftware.superiorskyblock.core.events.plugin.PluginEventsFactory;
 import com.bgsoftware.superiorskyblock.core.messages.Message;
+import com.bgsoftware.superiorskyblock.island.IslandAccess;
 import com.bgsoftware.superiorskyblock.island.IslandUtils;
 import com.bgsoftware.superiorskyblock.island.privilege.IslandPrivileges;
 
@@ -71,6 +72,12 @@ public class CmdUncoop implements IPermissibleCommand {
         if (targetPlayer == null)
             return;
 
+        // Friends are removed from the friends menu, not with this command.
+        if (island.isFriend(targetPlayer)) {
+            Message.PLAYER_IS_FRIEND.send(superiorPlayer, targetPlayer.getName());
+            return;
+        }
+
         if (!island.isCoop(targetPlayer)) {
             Message.PLAYER_NOT_COOP.send(superiorPlayer);
             return;
@@ -92,7 +99,8 @@ public class CmdUncoop implements IPermissibleCommand {
     @Override
     public List<String> tabComplete(SuperiorSkyblockPlugin plugin, SuperiorPlayer superiorPlayer, Island island, String[] args) {
         return args.length == 2 ? CommandTabCompletes.getOnlinePlayers(plugin, args[1],
-                plugin.getSettings().isTabCompleteHideVanished(), island::isCoop) : Collections.emptyList();
+                plugin.getSettings().isTabCompleteHideVanished(), onlinePlayer -> IslandAccess.isTemporaryCoop(island, onlinePlayer)) :
+                Collections.emptyList();
     }
 
 }

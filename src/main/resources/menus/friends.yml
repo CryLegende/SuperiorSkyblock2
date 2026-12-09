@@ -1,0 +1,84 @@
+######################################################
+##                                                  ##
+##                SuperiorSkyblock 2                ##
+##                Developed by Ome_R                ##
+##                                                  ##
+######################################################
+
+
+title: '&lIsland Friends ({0}/{1})'
+previous-menu: true
+
+pattern:
+  - '@ @ @ @ @ @ @ @ @'
+  - '@ @ @ @ @ @ @ @ @'
+  - '@ @ @ @ @ @ @ @ @'
+  - '@ @ @ @ @ @ @ @ @'
+  - '$ $ $ $ $ $ $ $ $'
+  - '# # % # * # ^ # +'
+
+slots: '@'
+previous-page: '%'
+current-page: '*'
+next-page: '^'
+add-player: '+'
+
+# The format of the dates in the lore of the friends.
+date-format: 'dd/MM/yyyy'
+
+# The text used for {1} when the friend was not added by a player.
+added-by-console: 'the server'
+
+# The text used for {3}: when the friend was last seen.
+last-seen:
+  online: '&aOnline now'
+  today: '&7Seen today'
+  one-day: '&7Seen yesterday'
+  days: '&7Seen {0} days ago'
+
+# The text used for {4}: how many individual permissions the friend has.
+custom-permissions:
+  none: '&7No individual permission'
+  one: '&71 individual permission'
+  many: '&7{0} individual permissions'
+
+items:
+  '@':
+    type: PLAYER_HEAD
+    name: '&e{0}'
+    lore:
+      - '&7Added by {1} on {2}'
+      - '{3}'
+      - '{4}'
+      - ''
+      - '&7Click to manage this friend.'
+  '%':
+    type: PAPER
+    name: '{0}Previous Page'
+  '*':
+    type: SUNFLOWER
+    name: '&aCurrent Page'
+    lore:
+      - '&7Page {0}'
+  '^':
+    type: PAPER
+    name: '{0}Next Page'
+  '$':
+    type: BLACK_STAINED_GLASS_PANE
+    name: '&f'
+  '+':
+    type: EMERALD
+    name: '&aAdd a friend'
+    lore:
+      - '&7Pick a player on your island,'
+      - '&7or write his name in the chat.'
+
+sounds:
+  '@':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1
+  '+':
+    type: ITEM_BOOK_PAGE_TURN
+    volume: 0.8
+    pitch: 1

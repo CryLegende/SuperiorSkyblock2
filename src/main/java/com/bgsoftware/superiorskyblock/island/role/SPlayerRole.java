@@ -56,6 +56,10 @@ public class SPlayerRole implements PlayerRole {
         return plugin.getRoles().getCoopRole();
     }
 
+    public static PlayerRole friendRole() {
+        return plugin.getRoles().getFriendRole();
+    }
+
     public static PlayerRole of(int weight) {
         return plugin.getRoles().getPlayerRole(weight);
     }

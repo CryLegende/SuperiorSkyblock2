@@ -344,6 +344,42 @@ public class SpawnIsland implements Island {
     }
 
     @Override
+    public void addFriend(SuperiorPlayer superiorPlayer, @Nullable SuperiorPlayer addedBy) {
+        // Do nothing.
+    }
+
+    @Override
+    public void removeFriend(SuperiorPlayer superiorPlayer) {
+        // Do nothing.
+    }
+
+    @Override
+    public boolean isFriend(SuperiorPlayer superiorPlayer) {
+        return false;
+    }
+
+    @Override
+    public List<SuperiorPlayer> getFriends() {
+        return Collections.emptyList();
+    }
+
+    @Override
+    public long getFriendTime(SuperiorPlayer superiorPlayer) {
+        return 0L;
+    }
+
+    @Override
+    @Nullable
+    public SuperiorPlayer getFriendAddedBy(SuperiorPlayer superiorPlayer) {
+        return null;
+    }
+
+    @Override
+    public int getFriendsLimit() {
+        return 0;
+    }
+
+    @Override
     public void setPlayerInside(SuperiorPlayer superiorPlayer, boolean inside) {
         if (inside)
             playersInside.add(superiorPlayer);

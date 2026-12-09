@@ -85,7 +85,8 @@ public class IslandPrivilegePagedObjectButton extends AbstractPagedMenuButton<Me
     }
 
     private static boolean isRoleAllowed(@Nullable PlayerRole playerRole, @Nullable IslandPrivilege.Type islandPrivilegeType) {
-        if (!plugin.getSettings().isCoopMembers() && playerRole == SPlayerRole.coopRole())
+        if (!plugin.getSettings().isCoopMembers() &&
+                (playerRole == SPlayerRole.coopRole() || playerRole == SPlayerRole.friendRole()))
             return false;
 
         if (islandPrivilegeType == IslandPrivilege.Type.COMMAND &&
@@ -178,7 +179,7 @@ public class IslandPrivilegePagedObjectButton extends AbstractPagedMenuButton<Me
                 int roleWeight = requiredRole == null ? Integer.MAX_VALUE : requiredRole.getWeight();
 
                 PlayerRole currentRole;
-                for (int i = -2; (currentRole = SPlayerRole.of(i)) != null; i++) {
+                for (int i = SPlayerRole.guestRole().getWeight(); (currentRole = SPlayerRole.of(i)) != null; i++) {
                     if (!isRoleAllowed(currentRole, islandPrivilegeType))
                         continue;
 

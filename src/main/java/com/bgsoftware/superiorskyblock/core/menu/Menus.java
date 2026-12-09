@@ -1,10 +1,14 @@
 package com.bgsoftware.superiorskyblock.core.menu;
 
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
+import com.bgsoftware.superiorskyblock.api.island.Island;
 import com.bgsoftware.superiorskyblock.api.menu.view.ViewArgs;
+import com.bgsoftware.superiorskyblock.core.menu.impl.MenuAccessManage;
+import com.bgsoftware.superiorskyblock.core.menu.impl.MenuAddPlayer;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuBankLogs;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuBiomes;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuBorderColor;
+import com.bgsoftware.superiorskyblock.core.menu.impl.MenuConfirmAccess;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuConfirmBan;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuConfirmDisband;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuConfirmKick;
@@ -13,13 +17,16 @@ import com.bgsoftware.superiorskyblock.core.menu.impl.MenuConfirmTransfer;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuControlPanel;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuCoops;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuCounts;
+import com.bgsoftware.superiorskyblock.core.menu.impl.MenuCustomAccess;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuGlobalWarps;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandBank;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandBannedPlayers;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandChest;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandCreation;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandFlags;
+import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandFriends;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandMembers;
+import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandPlayers;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandPrivileges;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandRate;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuIslandRatings;
@@ -31,6 +38,7 @@ import com.bgsoftware.superiorskyblock.core.menu.impl.MenuMemberManage;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuMemberRole;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuMissions;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuMissionsCategory;
+import com.bgsoftware.superiorskyblock.core.menu.impl.MenuMyAccess;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuPlayerLanguage;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuTopIslands;
 import com.bgsoftware.superiorskyblock.core.menu.impl.MenuWarpCategories;
@@ -50,6 +58,8 @@ public class Menus {
     public static final MenuBlank MENU_BLANK = MenuBlank.createInstance();
     public static final MenuConfigEditor MENU_CONFIG_EDITOR = MenuConfigEditor.createInstance();
 
+    public static MenuAccessManage MENU_ACCESS_MANAGE;
+    public static MenuAddPlayer MENU_ADD_PLAYER;
     public static MenuBankLogs MENU_BANK_LOGS;
     public static MenuBiomes MENU_BIOMES;
     public static MenuBorderColor MENU_BORDER_COLOR;
@@ -57,17 +67,22 @@ public class Menus {
     public static MenuConfirmDisband MENU_CONFIRM_DISBAND;
     public static MenuConfirmKick MENU_CONFIRM_KICK;
     public static MenuConfirmLeave MENU_CONFIRM_LEAVE;
+    public static MenuConfirmAccess MENU_CONFIRM_LEAVE_ACCESS;
+    public static MenuConfirmAccess MENU_CONFIRM_REMOVE_ACCESS;
     public static MenuConfirmTransfer MENU_CONFIRM_TRANSFER;
     public static MenuControlPanel MENU_CONTROL_PANEL;
     public static MenuCoops MENU_COOPS;
     public static MenuCounts MENU_COUNTS;
+    public static MenuCustomAccess MENU_CUSTOM_ACCESS;
     public static MenuGlobalWarps MENU_GLOBAL_WARPS;
     public static MenuIslandBank MENU_ISLAND_BANK;
     public static MenuIslandBannedPlayers MENU_ISLAND_BANNED_PLAYERS;
     public static MenuIslandChest MENU_ISLAND_CHEST;
     public static MenuIslandCreation MENU_ISLAND_CREATION;
     public static MenuIslandFlags MENU_ISLAND_FLAGS;
+    public static MenuIslandFriends MENU_ISLAND_FRIENDS;
     public static MenuIslandMembers MENU_ISLAND_MEMBERS;
+    public static MenuIslandPlayers MENU_ISLAND_PLAYERS;
     public static MenuIslandPrivileges MENU_ISLAND_PRIVILEGES;
     public static MenuIslandRate MENU_ISLAND_RATE;
     public static MenuIslandRatings MENU_ISLAND_RATINGS;
@@ -79,6 +94,7 @@ public class Menus {
     public static MenuMemberRole MENU_MEMBER_ROLE;
     public static MenuMissions MENU_MISSIONS;
     public static MenuMissionsCategory MENU_MISSIONS_CATEGORY;
+    public static MenuMyAccess MENU_MY_ACCESS;
     public static MenuPlayerLanguage MENU_PLAYER_LANGUAGE;
     public static MenuTopIslands MENU_TOP_ISLANDS;
     public static MenuWarpCategories MENU_WARP_CATEGORIES;
@@ -97,6 +113,8 @@ public class Menus {
         createMenu(MENU_BLANK);
         createMenu(MENU_CONFIG_EDITOR);
         // Load menus from files
+        MENU_ACCESS_MANAGE = createMenu(MenuAccessManage.createInstance());
+        MENU_ADD_PLAYER = createMenu(MenuAddPlayer.createInstance());
         MENU_BANK_LOGS = createMenu(MenuBankLogs.createInstance());
         MENU_BIOMES = createMenu(MenuBiomes.createInstance());
         MENU_BORDER_COLOR = createMenu(MenuBorderColor.createInstance());
@@ -104,17 +122,22 @@ public class Menus {
         MENU_CONFIRM_DISBAND = createMenu(MenuConfirmDisband.createInstance());
         MENU_CONFIRM_KICK = createMenu(MenuConfirmKick.createInstance());
         MENU_CONFIRM_LEAVE = createMenu(MenuConfirmLeave.createInstance());
+        MENU_CONFIRM_LEAVE_ACCESS = createMenu(MenuConfirmAccess.createLeaveInstance());
+        MENU_CONFIRM_REMOVE_ACCESS = createMenu(MenuConfirmAccess.createRemoveInstance());
         MENU_CONFIRM_TRANSFER = createMenu(MenuConfirmTransfer.createInstance());
         MENU_CONTROL_PANEL = createMenu(MenuControlPanel.createInstance());
         MENU_COOPS = createMenu(MenuCoops.createInstance());
         MENU_COUNTS = createMenu(MenuCounts.createInstance());
+        MENU_CUSTOM_ACCESS = createMenu(MenuCustomAccess.createInstance());
         MENU_GLOBAL_WARPS = createMenu(MenuGlobalWarps.createInstance());
         MENU_ISLAND_BANK = createMenu(MenuIslandBank.createInstance());
         MENU_ISLAND_BANNED_PLAYERS = createMenu(MenuIslandBannedPlayers.createInstance());
         MENU_ISLAND_CHEST = createMenu(MenuIslandChest.createInstance());
         MENU_ISLAND_CREATION = createMenu(MenuIslandCreation.createInstance());
         MENU_ISLAND_FLAGS = createMenu(MenuIslandFlags.createInstance());
+        MENU_ISLAND_FRIENDS = createMenu(MenuIslandFriends.createInstance());
         MENU_ISLAND_MEMBERS = createMenu(MenuIslandMembers.createInstance());
+        MENU_ISLAND_PLAYERS = createMenu(MenuIslandPlayers.createInstance());
         MENU_ISLAND_PRIVILEGES = createMenu(MenuIslandPrivileges.createInstance());
         MENU_ISLAND_RATE = createMenu(MenuIslandRate.createInstance());
         MENU_ISLAND_RATINGS = createMenu(MenuIslandRatings.createInstance());
@@ -126,6 +149,7 @@ public class Menus {
         MENU_MEMBER_ROLE = createMenu(MenuMemberRole.createInstance());
         MENU_MISSIONS = createMenu(MenuMissions.createInstance());
         MENU_MISSIONS_CATEGORY = createMenu(MenuMissionsCategory.createInstance());
+        MENU_MY_ACCESS = createMenu(MenuMyAccess.createInstance());
         MENU_PLAYER_LANGUAGE = createMenu(MenuPlayerLanguage.createInstance());
         MENU_TOP_ISLANDS = createMenu(MenuTopIslands.createInstance());
         MENU_WARP_CATEGORIES = createMenu(MenuWarpCategories.createInstance());
@@ -134,6 +158,21 @@ public class Menus {
         MENU_WARP_ICON_EDIT = createMenu(MenuWarpIconEdit.createInstance());
         MENU_WARP_MANAGE = createMenu(MenuWarpManage.createInstance());
         MENU_WARPS = createMenu(MenuWarps.createInstance());
+    }
+
+    /**
+     * Refresh the menus that show the accesses of an island: friends, coops and individual permissions.
+     */
+    public static void refreshIslandAccess(Island island) {
+        if (MENU_ISLAND_PLAYERS == null)
+            return;
+
+        MENU_ISLAND_PLAYERS.refreshViews(island);
+        MENU_ISLAND_FRIENDS.refreshViews(island);
+        MENU_CUSTOM_ACCESS.refreshViews(island);
+        MENU_ACCESS_MANAGE.refreshViews(island);
+        MENU_ADD_PLAYER.refreshViews(island);
+        MENU_MY_ACCESS.refreshViews();
     }
 
     private static <M extends AbstractMenu<V, A>, V extends AbstractMenuView<V, A>, A extends ViewArgs> M createMenu(M menu) {

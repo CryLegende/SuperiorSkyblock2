@@ -55,6 +55,12 @@ public interface RolesManager {
     PlayerRole getCoopRole();
 
     /**
+     * Get the friend's role.
+     * The friend role is between the co-op role and the first role of the ladder.
+     */
+    PlayerRole getFriendRole();
+
+    /**
      * Get a list of all the roles.
      */
     List<PlayerRole> getRoles();

@@ -74,6 +74,7 @@ import com.bgsoftware.superiorskyblock.core.key.map.KeyMaps;
 import com.bgsoftware.superiorskyblock.core.key.types.MaterialKey;
 import com.bgsoftware.superiorskyblock.core.logging.Debug;
 import com.bgsoftware.superiorskyblock.core.logging.Log;
+import com.bgsoftware.superiorskyblock.core.menu.Menus;
 import com.bgsoftware.superiorskyblock.core.messages.Message;
 import com.bgsoftware.superiorskyblock.core.mutable.MutableObject;
 import com.bgsoftware.superiorskyblock.core.profiler.ProfileType;
@@ -106,6 +107,7 @@ import com.bgsoftware.superiorskyblock.mission.MissionReference;
 import com.bgsoftware.superiorskyblock.module.BuiltinModules;
 import com.bgsoftware.superiorskyblock.module.upgrades.type.UpgradeTypeCropGrowth;
 import com.bgsoftware.superiorskyblock.module.upgrades.type.UpgradeTypeIslandEffects;
+import com.bgsoftware.superiorskyblock.player.SSuperiorPlayer;
 import com.bgsoftware.superiorskyblock.player.inventory.ClearActions;
 import com.bgsoftware.superiorskyblock.world.EntityTeleports;
 import com.bgsoftware.superiorskyblock.world.GeneratorType;
@@ -233,6 +235,7 @@ public class SIsland implements Island {
     private final Synchronized<SortedSet<UniqueVisitor>> uniqueVisitors = Synchronized.of(new TreeSet<>(SortingComparators.PAIRED_PLAYERS_NAMES_COMPARATOR));
     private final Set<SuperiorPlayer> bannedPlayers = Sets.newConcurrentHashSet();
     private final Set<SuperiorPlayer> coopPlayers = Sets.newConcurrentHashSet();
+    private final Map<SuperiorPlayer, FriendInfo> friends = new ConcurrentHashMap<>();
     private final Set<SuperiorPlayer> invitedPlayers = Sets.newConcurrentHashSet();
     private final Map<SuperiorPlayer, PlayerPrivilegeNode> playerPermissions = new ConcurrentHashMap<>();
     private final Map<UUID, Rating> ratings = new ConcurrentHashMap<>();
@@ -314,6 +317,8 @@ public class SIsland implements Island {
             members.forEach(member -> member.setIsland(this));
         });
         this.bannedPlayers.addAll(builder.bannedPlayers);
+        this.friends.putAll(builder.friends);
+        this.friends.keySet().forEach(friend -> setFriendIsland(friend, true));
         this.playerPermissions.putAll(builder.playerPermissions);
         this.playerPermissions.values().forEach(permissionNode -> permissionNode.setIsland(this));
         this.rolePermissions.putAll(builder.rolePermissions);
@@ -579,6 +584,9 @@ public class SIsland implements Island {
 
         superiorPlayer.setIsland(this);
 
+        // A friend that becomes a member is no longer a friend. Done once he is a member, so he is not expelled.
+        removeFriend(superiorPlayer);
+
         if (PluginEventsFactory.callPlayerChangeRoleEvent(superiorPlayer, playerRole)) {
             superiorPlayer.setPlayerRole(playerRole);
         } else {
@@ -709,6 +717,8 @@ public class SIsland implements Island {
         if (isMember(superiorPlayer))
             removeMember(superiorPlayer, MemberRemoveReason.KICK);
 
+        removeFriend(superiorPlayer);
+
         plugin.getMenus().refreshIslandBannedPlayers(this);
 
         superiorPlayer.runIfOnline(player -> {
@@ -754,6 +764,10 @@ public class SIsland implements Island {
 
         Log.debug(Debug.ADD_COOP, owner.getName(), superiorPlayer.getName());
 
+        // Friends already have a permanent access.
+        if (friends.containsKey(superiorPlayer))
+            return;
+
         boolean coopPlayer = coopPlayers.add(superiorPlayer);
 
         if (!coopPlayer)
@@ -761,6 +775,7 @@ public class SIsland implements Island {
 
         superiorPlayer.addCoop(this);
         plugin.getMenus().refreshCoops(this);
+        Menus.refreshIslandAccess(this);
     }
 
     @Override
@@ -790,12 +805,14 @@ public class SIsland implements Island {
         });
 
         plugin.getMenus().refreshCoops(this);
+        Menus.refreshIslandAccess(this);
     }
 
     @Override
     public boolean isCoop(SuperiorPlayer superiorPlayer) {
         Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
-        return plugin.getSettings().isCoopMembers() && coopPlayers.contains(superiorPlayer);
+        return plugin.getSettings().isCoopMembers() &&
+                (coopPlayers.contains(superiorPlayer) || friends.containsKey(superiorPlayer));
     }
 
     @Override
@@ -825,6 +842,110 @@ public class SIsland implements Island {
 
         this.coopLimit.set(IntValue.fixed(coopLimit));
         IslandsDatabaseBridge.saveCoopLimit(this);
+    }
+
+    @Override
+    public void addFriend(SuperiorPlayer superiorPlayer, @Nullable SuperiorPlayer addedBy) {
+        Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
+
+        Log.debug(Debug.ADD_FRIEND, owner.getName(), superiorPlayer.getName(), addedBy);
+
+        long friendTime = System.currentTimeMillis();
+
+        // This player is already a friend.
+        if (friends.putIfAbsent(superiorPlayer, new FriendInfo(addedBy, friendTime)) != null)
+            return;
+
+        // A temporary coop that becomes a friend silently leaves the coops.
+        if (coopPlayers.remove(superiorPlayer)) {
+            superiorPlayer.removeCoop(this);
+            plugin.getMenus().refreshCoops(this);
+        }
+
+        setFriendIsland(superiorPlayer, true);
+
+        Menus.refreshIslandAccess(this);
+
+        IslandsDatabaseBridge.addFriend(this, superiorPlayer,
+                addedBy == null ? CONSOLE_UUID : addedBy.getUniqueId(), friendTime);
+    }
+
+    @Override
+    public void removeFriend(SuperiorPlayer superiorPlayer) {
+        Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
+
+        // This player is not a friend.
+        if (friends.remove(superiorPlayer) == null)
+            return;
+
+        Log.debug(Debug.REMOVE_FRIEND, owner.getName(), superiorPlayer.getName());
+
+        setFriendIsland(superiorPlayer, false);
+
+        superiorPlayer.runIfOnline(player -> {
+            try (ObjectsPools.Wrapper<Location> wrapper = ObjectsPools.LOCATION.obtain()) {
+                if (isLocked() && !isMember(superiorPlayer) && isInside(player.getLocation(wrapper.getHandle()))) {
+                    MenuView<?, ?> openedView = superiorPlayer.getOpenedView();
+                    if (openedView != null)
+                        openedView.closeView();
+
+                    superiorPlayer.teleport(plugin.getGrid().getSpawnIsland());
+                }
+            }
+        });
+
+        Menus.refreshIslandAccess(this);
+
+        IslandsDatabaseBridge.removeFriend(this, superiorPlayer);
+    }
+
+    @Override
+    public boolean isFriend(SuperiorPlayer superiorPlayer) {
+        Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
+        return plugin.getSettings().isCoopMembers() && friends.containsKey(superiorPlayer);
+    }
+
+    @Override
+    public List<SuperiorPlayer> getFriends() {
+        if (friends.isEmpty())
+            return Collections.emptyList();
+
+        List<Map.Entry<SuperiorPlayer, FriendInfo>> entries = new ArrayList<>(friends.entrySet());
+        entries.sort(Comparator.comparingLong(entry -> entry.getValue().getTime()));
+
+        List<SuperiorPlayer> friendsList = new ArrayList<>(entries.size());
+        entries.forEach(entry -> friendsList.add(entry.getKey()));
+
+        return Collections.unmodifiableList(friendsList);
+    }
+
+    @Override
+    public long getFriendTime(SuperiorPlayer superiorPlayer) {
+        Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
+        FriendInfo friendInfo = friends.get(superiorPlayer);
+        return friendInfo == null ? 0L : friendInfo.getTime();
+    }
+
+    @Override
+    @Nullable
+    public SuperiorPlayer getFriendAddedBy(SuperiorPlayer superiorPlayer) {
+        Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
+        FriendInfo friendInfo = friends.get(superiorPlayer);
+        return friendInfo == null ? null : friendInfo.getAddedBy();
+    }
+
+    @Override
+    public int getFriendsLimit() {
+        return plugin.getSettings().getDefaultValues().getFriendsLimit();
+    }
+
+    private void setFriendIsland(SuperiorPlayer superiorPlayer, boolean friend) {
+        if (superiorPlayer instanceof SSuperiorPlayer) {
+            if (friend)
+                ((SSuperiorPlayer) superiorPlayer).addFriendIsland(this);
+            else
+                ((SSuperiorPlayer) superiorPlayer).removeFriendIsland(this);
+        }
     }
 
     /*
@@ -1625,6 +1746,7 @@ public class SIsland implements Island {
         IslandsDatabaseBridge.savePlayerPermission(this, superiorPlayer, islandPrivilege, value);
 
         plugin.getMenus().refreshPermissions(this, superiorPlayer);
+        Menus.refreshIslandAccess(this);
     }
 
     @Override
@@ -1646,6 +1768,7 @@ public class SIsland implements Island {
         IslandsDatabaseBridge.clearPlayerPermission(this, superiorPlayer);
 
         plugin.getMenus().refreshPermissions(this, superiorPlayer);
+        Menus.refreshIslandAccess(this);
     }
 
     @Override
@@ -1663,14 +1786,25 @@ public class SIsland implements Island {
         if (playerRoleId != null)
             return plugin.getRoles().getPlayerRoleFromId(playerRoleId);
 
-        return plugin.getRoles().getRoles().stream()
+        Optional<PlayerRole> requiredRole = plugin.getRoles().getRoles().stream()
                 .filter(_playerRole -> {
-                    if (!plugin.getSettings().isCoopMembers() && _playerRole == SPlayerRole.coopRole())
+                    if (!plugin.getSettings().isCoopMembers() &&
+                            (_playerRole == SPlayerRole.coopRole() || _playerRole == SPlayerRole.friendRole()))
                         return false;
 
                     return ((SPlayerRole) _playerRole).getDefaultPermissions().hasPermission(islandPrivilege);
                 })
-                .min(Comparator.comparingInt(PlayerRole::getWeight)).orElse(SPlayerRole.lastRole());
+                .min(Comparator.comparingInt(PlayerRole::getWeight));
+
+        if (!requiredRole.isPresent()) {
+            // Friends privileges follow the coop privileges when no role lists them.
+            if (islandPrivilege == IslandPrivileges.ADD_FRIEND)
+                return getRequiredPlayerRole(IslandPrivileges.COOP_MEMBER);
+            if (islandPrivilege == IslandPrivileges.REMOVE_FRIEND)
+                return getRequiredPlayerRole(IslandPrivileges.UNCOOP_MEMBER);
+        }
+
+        return requiredRole.orElse(SPlayerRole.lastRole());
     }
 
     /*
@@ -1774,6 +1908,7 @@ public class SIsland implements Island {
 
         invitedPlayers.forEach(invitedPlayer -> invitedPlayer.removeInvite(this));
         coopPlayers.forEach(coopPlayer -> coopPlayer.removeCoop(this));
+        friends.keySet().forEach(friend -> setFriendIsland(friend, false));
 
         if (BuiltinModules.BANK.getConfiguration().hasDisbandRefund()) {
             BigDecimal disbandRefund = BuiltinModules.BANK.getConfiguration().getDisbandRefund();
@@ -1852,6 +1987,7 @@ public class SIsland implements Island {
 
         replaceVisitor(originalPlayer, newPlayer);
         replaceBannedPlayer(originalPlayer, newPlayer);
+        replaceFriend(originalPlayer, newPlayer);
         replacePermissions(originalPlayer, newPlayer);
     }
 
@@ -4715,6 +4851,33 @@ public class SIsland implements Island {
         }
     }
 
+    private void replaceFriend(SuperiorPlayer originalPlayer, @Nullable SuperiorPlayer newPlayer) {
+        if (newPlayer != null) {
+            // Friends added by the original player are now added by the new one.
+            friends.replaceAll((friend, friendInfo) -> originalPlayer.equals(friendInfo.getAddedBy()) ?
+                    new FriendInfo(newPlayer, friendInfo.getTime()) : friendInfo);
+        }
+
+        FriendInfo friendInfo = friends.remove(originalPlayer);
+        if (friendInfo == null)
+            return;
+
+        Log.debugResult(Debug.REPLACE_PLAYER, "Action", "Replace Friend");
+
+        setFriendIsland(originalPlayer, false);
+
+        if (newPlayer == null)
+            return;
+
+        if (isMember(newPlayer) || friends.putIfAbsent(newPlayer, friendInfo) != null) {
+            // The new player already has an access, the record of the original player is dropped
+            // before its uuid is replaced in the database.
+            IslandsDatabaseBridge.removeFriend(this, originalPlayer);
+        } else {
+            setFriendIsland(newPlayer, true);
+        }
+    }
+
     private void replacePermissions(SuperiorPlayer originalPlayer, @Nullable SuperiorPlayer newPlayer) {
         PlayerPrivilegeNode playerPermissionNode = playerPermissions.remove(originalPlayer);
         if (playerPermissionNode != null) {
@@ -5443,6 +5606,28 @@ public class SIsland implements Island {
 
         public void clearTask() {
             this.task = null;
+        }
+
+    }
+
+    public static class FriendInfo {
+
+        @Nullable
+        private final SuperiorPlayer addedBy;
+        private final long time;
+
+        public FriendInfo(@Nullable SuperiorPlayer addedBy, long time) {
+            this.addedBy = addedBy;
+            this.time = time;
+        }
+
+        @Nullable
+        public SuperiorPlayer getAddedBy() {
+            return addedBy;
+        }
+
+        public long getTime() {
+            return time;
         }
 
     }

@@ -89,6 +89,7 @@ public class SettingsContainer {
     public final int defaultWarpsLimit;
     public final int defaultTeamLimit;
     public final int defaultCoopLimit;
+    public final int defaultFriendsLimit;
     public final int defaultCropGrowth;
     public final double defaultSpawnerRates;
     public final double defaultMobDrops;
@@ -305,6 +306,7 @@ public class SettingsContainer {
         defaultTeamLimit = Math.max(config.getInt("default-values.team-limit", 4), IslandUpgradeConstants.NO_LIMIT_VALUE);
         defaultWarpsLimit = Math.max(config.getInt("default-values.warps-limit", 3), IslandUpgradeConstants.NO_LIMIT_VALUE);
         defaultCoopLimit = Math.max(config.getInt("default-values.coop-limit", 8), IslandUpgradeConstants.NO_LIMIT_VALUE);
+        defaultFriendsLimit = Math.max(config.getInt("default-values.friends-limit", 3), IslandUpgradeConstants.NO_LIMIT_VALUE);
         defaultCropGrowth = Math.max(config.getInt("default-values.crop-growth", 1), IslandUpgradeConstants.NO_LIMIT_VALUE);
         defaultSpawnerRates = Math.max(config.getDouble("default-values.spawner-rates", 1D), IslandUpgradeConstants.NO_LIMIT_VALUE);
         defaultMobDrops = Math.max(config.getDouble("default-values.mob-drops", 1D), IslandUpgradeConstants.NO_LIMIT_VALUE);

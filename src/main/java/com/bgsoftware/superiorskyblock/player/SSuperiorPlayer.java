@@ -63,6 +63,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -89,6 +90,7 @@ public class SSuperiorPlayer implements SuperiorPlayer {
     private final Map<MissionReference, Counter> completedMissions = new ConcurrentHashMap<>();
     private final List<UUID> pendingInvites = new LinkedList<>();
     private final List<Island> coopIslands = new LinkedList<>();
+    private final Set<Island> friendIslands = ConcurrentHashMap.newKeySet();
 
     private final UUID uuid;
 
@@ -620,6 +622,21 @@ public class SSuperiorPlayer implements SuperiorPlayer {
     @Override
     public List<Island> getCoopIslands() {
         return new SequentialListBuilder<Island>().build(this.coopIslands);
+    }
+
+    public void addFriendIsland(Island island) {
+        Preconditions.checkNotNull(island, "island parameter cannot be null");
+        this.friendIslands.add(island);
+    }
+
+    public void removeFriendIsland(Island island) {
+        Preconditions.checkNotNull(island, "island parameter cannot be null");
+        this.friendIslands.remove(island);
+    }
+
+    @Override
+    public List<Island> getFriendIslands() {
+        return new SequentialListBuilder<Island>().build(this.friendIslands);
     }
 
     @Override

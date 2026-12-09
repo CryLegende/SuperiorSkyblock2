@@ -205,6 +205,8 @@ public class IslandUtils {
     public static PlayerRole getPlayerRole(Island island, SuperiorPlayer superiorPlayer) {
         if (island.isMember(superiorPlayer)) {
             return superiorPlayer.getPlayerRole();
+        } else if (island.isFriend(superiorPlayer)) {
+            return SPlayerRole.friendRole();
         } else if (island.isCoop(superiorPlayer)) {
             return SPlayerRole.coopRole();
         } else {

@@ -2,6 +2,8 @@ package com.bgsoftware.superiorskyblock.core.menu;
 
 public class MenuIdentifiers {
 
+    public static final String MENU_ACCESS_MANAGE = "MenuAccessManage";
+    public static final String MENU_ADD_PLAYER = "MenuAddPlayer";
     public static final String MENU_BANK_LOGS = "MenuBankLogs";
     public static final String MENU_BIOMES = "MenuBiomes";
     public static final String MENU_BLANK = "MenuBlank";
@@ -11,10 +13,13 @@ public class MenuIdentifiers {
     public static final String MENU_CONFIRM_DISBAND = "MenuConfirmDisband";
     public static final String MENU_CONFIRM_KICK = "MenuConfirmKick";
     public static final String MENU_CONFIRM_LEAVE = "MenuConfirmLeave";
+    public static final String MENU_CONFIRM_LEAVE_ACCESS = "MenuConfirmLeaveAccess";
+    public static final String MENU_CONFIRM_REMOVE_ACCESS = "MenuConfirmRemoveAccess";
     public static final String MENU_CONFIRM_TRANSFER = "MenuConfirmTransfer";
     public static final String MENU_CONTROL_PANEL = "MenuControlPanel";
     public static final String MENU_COOPS = "MenuCoops";
     public static final String MENU_COUNTS = "MenuCounts";
+    public static final String MENU_CUSTOM_ACCESS = "MenuCustomAccess";
     public static final String MENU_CUSTOM_PREFIX = "MenuCustom_";
     public static final String MENU_GLOBAL_WARPS = "MenuGlobalWarps";
     public static final String MENU_ISLAND_BANK = "MenuIslandBank";
@@ -22,7 +27,9 @@ public class MenuIdentifiers {
     public static final String MENU_ISLAND_CHEST = "MenuIslandChest";
     public static final String MENU_ISLAND_CREATION = "MenuIslandCreation";
     public static final String MENU_ISLAND_FLAGS = "MenuIslandFlags";
+    public static final String MENU_ISLAND_FRIENDS = "MenuIslandFriends";
     public static final String MENU_ISLAND_MEMBERS = "MenuIslandMembers";
+    public static final String MENU_ISLAND_PLAYERS = "MenuIslandPlayers";
     public static final String MENU_ISLAND_PRIVILEGES = "MenuIslandPrivileges";
     public static final String MENU_ISLAND_RATE = "MenuIslandRate";
     public static final String MENU_ISLAND_RATINGS = "MenuIslandRatings";
@@ -34,6 +41,7 @@ public class MenuIdentifiers {
     public static final String MENU_MEMBER_ROLE = "MenuMemberRole";
     public static final String MENU_MISSIONS = "MenuMissions";
     public static final String MENU_MISSIONS_CATEGORY = "MenuMissionsCategory";
+    public static final String MENU_MY_ACCESS = "MenuMyAccess";
     public static final String MENU_PLAYER_LANGUAGE = "MenuPlayerLanguage";
     public static final String MENU_TOP_ISLANDS = "MenuTopIslands";
     public static final String MENU_WARP_CATEGORIES = "MenuWarpCategories";

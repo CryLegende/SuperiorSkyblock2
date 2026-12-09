@@ -19,6 +19,7 @@ public class IslandPrivileges {
 
     // Builtin privileges
     public static final IslandPrivilege ALL = register("ALL");
+    public static final IslandPrivilege ADD_FRIEND = register("ADD_FRIEND", IslandPrivilege.Type.COMMAND);
     public static final IslandPrivilege ANIMAL_BREED = register("ANIMAL_BREED");
     public static final IslandPrivilege ANIMAL_SHEAR = register("ANIMAL_SHEAR");
     public static final IslandPrivilege BAN_MEMBER = register("BAN_MEMBER", IslandPrivilege.Type.COMMAND);
@@ -59,6 +60,7 @@ public class IslandPrivileges {
     public static final IslandPrivilege PROMOTE_MEMBERS = register("PROMOTE_MEMBERS", IslandPrivilege.Type.COMMAND);
     public static final IslandPrivilege RANKUP = register("RANKUP", IslandPrivilege.Type.COMMAND);
     public static final IslandPrivilege RATINGS_SHOW = register("RATINGS_SHOW", IslandPrivilege.Type.COMMAND);
+    public static final IslandPrivilege REMOVE_FRIEND = register("REMOVE_FRIEND", IslandPrivilege.Type.COMMAND);
     public static final IslandPrivilege SADDLE_ENTITY = register("SADDLE_ENTITY");
     @Nullable
     public static final IslandPrivilege SCULK_SENSOR = register("SCULK_SENSOR", ServerVersion.isAtLeast(ServerVersion.v1_17));

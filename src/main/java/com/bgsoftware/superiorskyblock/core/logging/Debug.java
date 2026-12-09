@@ -5,6 +5,7 @@ import java.util.Locale;
 public enum Debug {
 
     ADD_COOP,
+    ADD_FRIEND,
     ADD_MEMBER,
     BAN_PLAYER,
     BLOCK_BREAK,
@@ -54,6 +55,7 @@ public enum Debug {
     REMOVE_BLOCK_LIMIT,
     REMOVE_COOP,
     REMOVE_ENTITY_LIMIT,
+    REMOVE_FRIEND,
     REMOVE_GENERATOR_RATE,
     REMOVE_ISLAND_EFFECT,
     REMOVE_PLAYER_STATUS,
