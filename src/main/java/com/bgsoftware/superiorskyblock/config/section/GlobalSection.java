@@ -267,6 +267,22 @@ public class GlobalSection extends SettingsContainerHolder {
         return getContainer().onlyBackButton;
     }
 
+    public boolean isTextInputDialogs() {
+        return getContainer().textInputDialogs;
+    }
+
+    public int getTextInputDialogsMinProtocol() {
+        return getContainer().textInputDialogsMinProtocol;
+    }
+
+    public long getTextInputDialogsExpiry() {
+        return getContainer().textInputDialogsExpiry;
+    }
+
+    public boolean isTextInputDialogsBlind() {
+        return getContainer().textInputDialogsBlind;
+    }
+
     public boolean isBuildOutsideIsland() {
         return getContainer().buildOutsideIsland;
     }

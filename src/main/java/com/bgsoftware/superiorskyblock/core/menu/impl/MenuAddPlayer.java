@@ -14,12 +14,15 @@ import com.bgsoftware.superiorskyblock.core.menu.MenuParseResult;
 import com.bgsoftware.superiorskyblock.core.menu.MenuSlotsMap;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.AddPlayerChatInputButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.AddPlayerPagedObjectButton;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialog;
 import com.bgsoftware.superiorskyblock.core.menu.parser.MenuParserImpl;
 import com.bgsoftware.superiorskyblock.core.menu.view.AbstractPagedMenuView;
 import com.bgsoftware.superiorskyblock.core.menu.view.IIslandMenuView;
 import com.bgsoftware.superiorskyblock.core.menu.view.args.IslandViewArgs;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -28,8 +31,21 @@ import java.util.stream.Collectors;
 
 public class MenuAddPlayer extends AbstractPagedMenu<MenuAddPlayer.View, IslandViewArgs, SuperiorPlayer> {
 
+    public static final String DIALOG_ERROR_UNKNOWN_PLAYER = "unknown-player";
+    public static final String DIALOG_ERROR_EMPTY = "empty";
+
+    private static final TextInputDialog.Texts DEFAULT_DIALOG_TEXTS = TextInputDialog.Texts.of(
+            Arrays.asList("&7&l\u00AB &a&lSkyHand &8&l\u00BB", "&fAdd a Friend"),
+            Collections.singletonList("&7Write the name of the player, he keeps his access even when offline."),
+            "&fPlayer name",
+            "&a&lAdd as a Friend",
+            "&c&lCancel",
+            DIALOG_ERROR_UNKNOWN_PLAYER, "&cNo player is called &e{0}&c.",
+            DIALOG_ERROR_EMPTY, "&cWrite the name of a player.");
+
     private final Set<String> cancelWords;
     private final long chatInputTimeoutTicks;
+    private final TextInputDialog.Texts dialogTexts;
 
     private MenuAddPlayer(MenuParseResult<View> parseResult, YamlConfiguration cfg) {
         super(MenuIdentifiers.MENU_ADD_PLAYER, parseResult, false);
@@ -39,6 +55,7 @@ public class MenuAddPlayer extends AbstractPagedMenu<MenuAddPlayer.View, IslandV
                 .map(cancelWord -> cancelWord.toLowerCase(Locale.ENGLISH))
                 .collect(Collectors.toSet());
         this.chatInputTimeoutTicks = Math.max(1, cfg.getInt("chat-input-timeout", 60)) * 20L;
+        this.dialogTexts = TextInputDialog.Texts.parse(getDialogSection(cfg), DEFAULT_DIALOG_TEXTS);
     }
 
     @Override
@@ -57,6 +74,23 @@ public class MenuAddPlayer extends AbstractPagedMenu<MenuAddPlayer.View, IslandV
 
     public long getChatInputTimeoutTicks() {
         return chatInputTimeoutTicks;
+    }
+
+    public TextInputDialog.Texts getDialogTexts() {
+        return dialogTexts;
+    }
+
+    /**
+     * The dialog section of the chat-input item, where the texts of the name dialog are.
+     */
+    @Nullable
+    private static ConfigurationSection getDialogSection(YamlConfiguration cfg) {
+        for (char itemChar : cfg.getString("chat-input", "").toCharArray()) {
+            ConfigurationSection dialogSection = cfg.getConfigurationSection("items." + itemChar + ".dialog");
+            if (dialogSection != null)
+                return dialogSection;
+        }
+        return null;
     }
 
     @Nullable

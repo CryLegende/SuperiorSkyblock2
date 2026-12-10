@@ -488,6 +488,22 @@ public class SettingsManagerImpl extends Manager implements SettingsManager {
         return this.global.isOnlyBackButton();
     }
 
+    public boolean isTextInputDialogs() {
+        return this.global.isTextInputDialogs();
+    }
+
+    public int getTextInputDialogsMinProtocol() {
+        return this.global.getTextInputDialogsMinProtocol();
+    }
+
+    public long getTextInputDialogsExpiry() {
+        return this.global.getTextInputDialogsExpiry();
+    }
+
+    public boolean isTextInputDialogsBlind() {
+        return this.global.isTextInputDialogsBlind();
+    }
+
     @Override
     public boolean isBuildOutsideIsland() {
         return this.global.isBuildOutsideIsland();

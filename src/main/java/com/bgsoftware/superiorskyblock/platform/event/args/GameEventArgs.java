@@ -303,6 +303,15 @@ public class GameEventArgs implements IEventArgs {
 
     }
 
+    public static class DialogTextInputEvent extends PlayerEvent {
+
+        public String token;
+        public boolean confirmed;
+        @Nullable
+        public String text;
+
+    }
+
     public static class PlayerLoginEvent extends PlayerEvent {
 
     }

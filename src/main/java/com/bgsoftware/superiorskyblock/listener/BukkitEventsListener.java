@@ -269,6 +269,11 @@ public class BukkitEventsListener implements Listener {
                 createEventListener(GameEventType.DIALOG_CLICK_EVENT, clickEventFunctions.getEventClass(), clickEventFunctions);
             } catch (Exception ignored) {
             }
+            try {
+                NMSDialogs.TextInputClickEventFunctions textInputEventFunctions = nmsDialogs.createTextInputClickEventFunctions();
+                createEventListener(GameEventType.DIALOG_TEXT_INPUT_EVENT, textInputEventFunctions.getEventClass(), textInputEventFunctions);
+            } catch (Exception ignored) {
+            }
         });
 
     }

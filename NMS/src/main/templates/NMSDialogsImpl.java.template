@@ -16,6 +16,7 @@ import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer;
 import com.bgsoftware.superiorskyblock.core.LazyReference;
 import com.bgsoftware.superiorskyblock.core.ObjectsPool;
 import com.bgsoftware.superiorskyblock.core.menu.dialog.DialogWrapper;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialog;
 import com.bgsoftware.superiorskyblock.core.menu.dialog.body.DialogBodyItem;
 import com.bgsoftware.superiorskyblock.core.menu.dialog.body.DialogBodyText;
 import com.bgsoftware.superiorskyblock.core.menu.layout.RegularDialogMenuLayoutImpl;
@@ -40,24 +41,33 @@ import net.minecraft.server.dialog.CommonDialogData;
 import net.minecraft.server.dialog.ConfirmationDialog;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.DialogAction;
+import net.minecraft.server.dialog.Input;
 import net.minecraft.server.dialog.MultiActionDialog;
 import net.minecraft.server.dialog.NoticeDialog;
 import net.minecraft.server.dialog.action.Action;
+import net.minecraft.server.dialog.action.CustomAll;
 import net.minecraft.server.dialog.action.StaticAction;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
 import net.minecraft.server.dialog.body.PlainMessage;
+import net.minecraft.server.dialog.input.TextInput;
+import net.minecraft.server.level.ServerPlayer;
 import org.bukkit.NamespacedKey;
 import ${CRAFTBUKKIT_PACKAGE}.entity.CraftPlayer;
 import ${CRAFTBUKKIT_PACKAGE}.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiPredicate;
 
@@ -77,6 +87,19 @@ public class NMSDialogsImpl implements NMSDialogs {
 
     private static final ${IDENTIFIER_CLASS} DIALOG_CLICK_CALLBACK_KEY =
             ${IDENTIFIER_CLASS}.fromNamespaceAndPath("superiorskyblock", "dialog_click_callback");
+
+    // Text input dialogs: buttons send superiorskyblock:text_input/<token>/<submit|cancel>.
+    private static final String TEXT_INPUT_PATH = "text_input/";
+    private static final String TEXT_INPUT_SUBMIT = "submit";
+    private static final String TEXT_INPUT_CANCEL = "cancel";
+    private static final String TEXT_INPUT_FIELD = "text";
+    private static final int TEXT_INPUT_WIDTH = 300;
+    private static final int TEXT_INPUT_BUTTON_WIDTH = 150;
+
+    // Keys shared with the dialogs of the SkyHand plugins: time of the last dialog shown, and of the dialog that
+    // blinded the player (present only while a dialog Blindness is on).
+    private static final NamespacedKey DIALOG_SHOWN_KEY = Objects.requireNonNull(NamespacedKey.fromString("skyhand:dialogue_affiche"));
+    private static final NamespacedKey DIALOG_BLINDNESS_KEY = Objects.requireNonNull(NamespacedKey.fromString("skyhand:dialogue_aveugle"));
 
     private static final LazyReference<TitleParser> TITLE_PARSER = new LazyReference<>() {
         @Override
@@ -141,6 +164,98 @@ public class NMSDialogsImpl implements NMSDialogs {
         superiorPlayer.runIfOnline(player -> {
             ((CraftPlayer) player).getHandle().connection.send(ClientboundClearDialogPacket.INSTANCE);
         });
+    }
+
+    @Override
+    public TextInputClickEventFunctions<?> createTextInputClickEventFunctions() {
+        return TextInputClickEventFunctionsImpl.INSTANCE;
+    }
+
+    @Override
+    public void openTextInput(Player player, TextInputDialog request, String token) {
+        TitleParser titleParser = TITLE_PARSER.get();
+
+        List<DialogBody> bodies = new LinkedList<>();
+        // The title is the first line of the body (on as many lines as written), so the warning icon of the client
+        // stays alone on its line.
+        if (!request.getTitle().isEmpty())
+            bodies.add(new PlainMessage(titleParser.parse(String.join("\n", request.getTitle())), TEXT_INPUT_WIDTH));
+        if (request.getError() != null)
+            bodies.add(new PlainMessage(titleParser.parse(request.getError()), TEXT_INPUT_WIDTH));
+        for (String line : request.getText())
+            bodies.add(new PlainMessage(titleParser.parse(line), TEXT_INPUT_WIDTH));
+
+        Input input = new Input(TEXT_INPUT_FIELD, new TextInput(TEXT_INPUT_WIDTH, titleParser.parse(request.getLabel()),
+                true, request.getInitial(), request.getMaxLength(), Optional.empty()));
+
+        CommonDialogData dialogData = new CommonDialogData(
+                Component.empty(),
+                Optional.empty(),
+                true, // Escape runs the cancel button
+                false,
+                // Kept on screen after a click: the server closes it, or shows the next dialog or menu in its place.
+                DialogAction.NONE,
+                bodies,
+                Collections.singletonList(input)
+        );
+
+        ActionButton confirmButton = new ActionButton(new CommonButtonData(titleParser.parse(request.getConfirmLabel()),
+                TEXT_INPUT_BUTTON_WIDTH), Optional.of(new CustomAll(getTextInputKey(token, TEXT_INPUT_SUBMIT), Optional.empty())));
+        ActionButton cancelButton = new ActionButton(new CommonButtonData(titleParser.parse(request.getCancelLabel()),
+                TEXT_INPUT_BUTTON_WIDTH), Optional.of(new StaticAction(new ClickEvent.Custom(
+                getTextInputKey(token, TEXT_INPUT_CANCEL), Optional.empty()))));
+
+        ((CraftPlayer) player).getHandle().openDialog(Holder.direct(new ConfirmationDialog(dialogData, confirmButton, cancelButton)));
+    }
+
+    @Override
+    public void closeTextInput(Player player, long shownAt) {
+        Long lastShown = player.getPersistentDataContainer().get(DIALOG_SHOWN_KEY, PersistentDataType.LONG);
+        if (lastShown != null && lastShown > shownAt)
+            return; // Another dialog was shown since, it is not ours to close.
+
+        ServerPlayer serverPlayer = ((CraftPlayer) player).getHandle();
+        if (serverPlayer.containerMenu != serverPlayer.inventoryMenu)
+            return; // An inventory replaced the dialog.
+
+        serverPlayer.connection.send(ClientboundClearDialogPacket.INSTANCE);
+    }
+
+    @Override
+    public void markDialogShown(Player player, long shownAt, boolean blind) {
+        PersistentDataContainer dataContainer = player.getPersistentDataContainer();
+        dataContainer.set(DIALOG_SHOWN_KEY, PersistentDataType.LONG, shownAt);
+
+        if (!blind)
+            return;
+
+        boolean dialogBlindness = dataContainer.has(DIALOG_BLINDNESS_KEY, PersistentDataType.LONG);
+        boolean blinded = player.hasPotionEffect(PotionEffectType.BLINDNESS);
+        if (blinded && !dialogBlindness)
+            return; // A real Blindness (potion, mob) is not touched.
+
+        dataContainer.set(DIALOG_BLINDNESS_KEY, PersistentDataType.LONG, shownAt);
+        if (!blinded)
+            player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, PotionEffect.INFINITE_DURATION,
+                    0, false, false, false));
+    }
+
+    @Override
+    public void clearDialogBlindness(Player player, long shownAt) {
+        PersistentDataContainer dataContainer = player.getPersistentDataContainer();
+        if (!dataContainer.has(DIALOG_BLINDNESS_KEY, PersistentDataType.LONG))
+            return;
+
+        Long lastShown = dataContainer.get(DIALOG_SHOWN_KEY, PersistentDataType.LONG);
+        if (lastShown != null && lastShown > shownAt)
+            return; // Another dialog was shown since, its plugin gives the sight back.
+
+        dataContainer.remove(DIALOG_BLINDNESS_KEY);
+        player.removePotionEffect(PotionEffectType.BLINDNESS);
+    }
+
+    private static ${IDENTIFIER_CLASS} getTextInputKey(String token, String action) {
+        return ${IDENTIFIER_CLASS}.fromNamespaceAndPath(DIALOG_CLICK_CALLBACK_KEY.getNamespace(), TEXT_INPUT_PATH + token + "/" + action);
     }
 
     private Optional<Action> buildButtonAction(DialogWrapper<?> dialog, MenuTemplateButton<?> templateButton, int slot) {
@@ -319,6 +434,78 @@ public class NMSDialogsImpl implements NMSDialogs {
             }
 
             return false;
+        }
+
+    }
+
+    private static class TextInputClickEventFunctionsImpl implements TextInputClickEventFunctions {
+
+        private static final TextInputClickEventFunctionsImpl INSTANCE = new TextInputClickEventFunctionsImpl();
+
+        @Override
+        public Class getEventClass() {
+            return PlayerCustomClickEventFunctionsImpl.eventClass;
+        }
+
+        @Override
+        public GameEvent execute(GameEventType eventType, GameEventPriority priority, Event event) {
+            GameEventArgs.DialogTextInputEvent textInputEvent = getEventClass().getName().startsWith("io") ?
+                    getPaperTextInputEvent(event) : getSpigotTextInputEvent(event);
+            return textInputEvent == null ? null : eventType.createEvent(textInputEvent);
+        }
+
+        private static GameEventArgs.DialogTextInputEvent getPaperTextInputEvent(Event event) {
+            io.papermc.paper.event.player.PaperPlayerCustomClickEvent customClickEvent =
+                    (io.papermc.paper.event.player.PaperPlayerCustomClickEvent) event;
+            if (!(customClickEvent.getCommonConnection() instanceof io.papermc.paper.connection.PlayerGameConnection))
+                return null;
+
+            Player player = ((io.papermc.paper.connection.PlayerGameConnection) customClickEvent.getCommonConnection()).getPlayer();
+            net.kyori.adventure.key.Key identifier = customClickEvent.getIdentifier();
+            GameEventArgs.DialogTextInputEvent textInputEvent = parseTextInputKey(identifier.namespace(), identifier.value(), player);
+            if (textInputEvent != null && textInputEvent.confirmed) {
+                Tag payload = PAPER_PLAYER_CUSTOM_CLICK_EVENT_PAYLOAD.get(event);
+                if (payload instanceof CompoundTag)
+                    textInputEvent.text = ((CompoundTag) payload).getString(TEXT_INPUT_FIELD).orElse(null);
+            }
+            return textInputEvent;
+        }
+
+        private static GameEventArgs.DialogTextInputEvent getSpigotTextInputEvent(Event event) {
+            if (!(event instanceof org.bukkit.event.player.PlayerEvent))
+                return null;
+
+            NamespacedKey identifier = SPIGOT_PLAYER_CUSTOM_CLICK_EVENT_GET_ID.invoke(event);
+            GameEventArgs.DialogTextInputEvent textInputEvent = parseTextInputKey(identifier.getNamespace(),
+                    identifier.getKey(), ((org.bukkit.event.player.PlayerEvent) event).getPlayer());
+            if (textInputEvent != null && textInputEvent.confirmed) {
+                JsonElement payloadElement = SPIGOT_PLAYER_CUSTOM_CLICK_EVENT_GET_DATA.invoke(event);
+                if (payloadElement != null && payloadElement.isJsonObject()) {
+                    JsonElement text = payloadElement.getAsJsonObject().get(TEXT_INPUT_FIELD);
+                    if (text != null && text.isJsonPrimitive())
+                        textInputEvent.text = text.getAsString();
+                }
+            }
+            return textInputEvent;
+        }
+
+        private static GameEventArgs.DialogTextInputEvent parseTextInputKey(String namespace, String path, Player player) {
+            if (player == null || !namespace.equals(DIALOG_CLICK_CALLBACK_KEY.getNamespace()) || !path.startsWith(TEXT_INPUT_PATH))
+                return null;
+
+            String[] parts = path.substring(TEXT_INPUT_PATH.length()).split("/", -1);
+            if (parts.length != 2 || parts[0].isEmpty())
+                return null;
+
+            boolean confirmed = parts[1].equals(TEXT_INPUT_SUBMIT);
+            if (!confirmed && !parts[1].equals(TEXT_INPUT_CANCEL))
+                return null;
+
+            GameEventArgs.DialogTextInputEvent textInputEvent = new GameEventArgs.DialogTextInputEvent();
+            textInputEvent.player = player;
+            textInputEvent.token = parts[0];
+            textInputEvent.confirmed = confirmed;
+            return textInputEvent;
         }
 
     }

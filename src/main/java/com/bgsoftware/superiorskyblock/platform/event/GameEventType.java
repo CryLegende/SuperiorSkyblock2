@@ -27,6 +27,7 @@ import static com.bgsoftware.superiorskyblock.platform.event.args.GameEventArgs.
 import static com.bgsoftware.superiorskyblock.platform.event.args.GameEventArgs.DialogClickEvent;
 import static com.bgsoftware.superiorskyblock.platform.event.args.GameEventArgs.DialogCloseEvent;
 import static com.bgsoftware.superiorskyblock.platform.event.args.GameEventArgs.DialogOpenEvent;
+import static com.bgsoftware.superiorskyblock.platform.event.args.GameEventArgs.DialogTextInputEvent;
 import static com.bgsoftware.superiorskyblock.platform.event.args.GameEventArgs.EntityBlockFormEvent;
 import static com.bgsoftware.superiorskyblock.platform.event.args.GameEventArgs.EntityChangeBlockEvent;
 import static com.bgsoftware.superiorskyblock.platform.event.args.GameEventArgs.EntityCollisionEvent;
@@ -138,6 +139,7 @@ public class GameEventType<Args extends IEventArgs> extends EventType<Args, Game
     public static final GameEventType<DialogClickEvent> DIALOG_CLICK_EVENT = register(GameEventFlags.INVENTORY_EVENT | GameEventFlags.PLAYER_EVENT);
     public static final GameEventType<DialogCloseEvent> DIALOG_CLOSE_EVENT = register(GameEventFlags.INVENTORY_EVENT | GameEventFlags.PLAYER_EVENT);
     public static final GameEventType<DialogOpenEvent> DIALOG_OPEN_EVENT = register(GameEventFlags.INVENTORY_EVENT | GameEventFlags.PLAYER_EVENT);
+    public static final GameEventType<DialogTextInputEvent> DIALOG_TEXT_INPUT_EVENT = register(GameEventFlags.PLAYER_EVENT);
 
     // Player Events
     public static final GameEventType<PlayerChangedWorldEvent> PLAYER_CHANGED_WORLD_EVENT = register(PlayerChangedWorldEvent.class, GameEventFlags.PLAYER_EVENT);

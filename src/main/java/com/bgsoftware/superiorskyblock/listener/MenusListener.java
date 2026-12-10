@@ -6,6 +6,7 @@ import com.bgsoftware.superiorskyblock.api.menu.view.MenuView;
 import com.bgsoftware.superiorskyblock.core.collections.CollectionsFactory;
 import com.bgsoftware.superiorskyblock.core.collections.view.Int2ObjectMapView;
 import com.bgsoftware.superiorskyblock.core.menu.button.click.ButtonClickContextImpl;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialogs;
 import com.bgsoftware.superiorskyblock.core.menu.impl.internal.StackedBlocksDepositMenu;
 import com.bgsoftware.superiorskyblock.core.threads.BukkitExecutor;
 import com.bgsoftware.superiorskyblock.platform.event.GameEvent;
@@ -31,6 +32,13 @@ public class MenusListener extends AbstractGameEventListener {
         registerCallback(GameEventType.INVENTORY_CLOSE_EVENT, GameEventPriority.NORMAL, this::onInventoryMenuClose);
         registerCallback(GameEventType.DIALOG_CLICK_EVENT, GameEventPriority.NORMAL, this::onDialogMenuClick);
         registerCallback(GameEventType.DIALOG_CLOSE_EVENT, GameEventPriority.NORMAL, this::onDialogMenuClose);
+
+        if (plugin.getNMSDialogs().isPresent()) {
+            registerCallback(GameEventType.DIALOG_TEXT_INPUT_EVENT, GameEventPriority.NORMAL, this::onDialogTextInput);
+            registerCallback(GameEventType.INVENTORY_OPEN_EVENT, GameEventPriority.MONITOR, this::onInventoryOpenTextInput);
+            registerCallback(GameEventType.PLAYER_JOIN_EVENT, GameEventPriority.LOWEST, this::onPlayerJoinTextInput);
+            registerCallback(GameEventType.PLAYER_QUIT_EVENT, GameEventPriority.MONITOR, this::onPlayerQuitTextInput);
+        }
     }
 
     /*
@@ -107,6 +115,24 @@ public class MenusListener extends AbstractGameEventListener {
         try (ButtonClickContextImpl ctx = ButtonClickContextImpl.obtain(menuView, e.getArgs())) {
             menuView.getMenu().onClick(ctx);
         }
+    }
+
+    private void onDialogTextInput(GameEvent<GameEventArgs.DialogTextInputEvent> e) {
+        GameEventArgs.DialogTextInputEvent args = e.getArgs();
+        TextInputDialogs.handleResponse(args.player, args.token, args.confirmed, args.text);
+    }
+
+    private void onInventoryOpenTextInput(GameEvent<GameEventArgs.InventoryOpenEvent> e) {
+        if (e.getArgs().bukkitEvent.getPlayer() instanceof Player)
+            TextInputDialogs.onInventoryOpen((Player) e.getArgs().bukkitEvent.getPlayer());
+    }
+
+    private void onPlayerJoinTextInput(GameEvent<GameEventArgs.PlayerJoinEvent> e) {
+        TextInputDialogs.onJoin(e.getArgs().player);
+    }
+
+    private void onPlayerQuitTextInput(GameEvent<GameEventArgs.PlayerQuitEvent> e) {
+        TextInputDialogs.onQuit(e.getArgs().player);
     }
 
     private void onDialogMenuClose(GameEvent<GameEventArgs.DialogCloseEvent> e) {

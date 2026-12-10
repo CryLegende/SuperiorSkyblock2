@@ -771,6 +771,18 @@ crops-interval: 5
 # Should only the back button work for closing menus?
 only-back-button: false
 
+# Text that players write from menus (such as a name in the add-player menu) is asked in a native dialog with a
+# text field, for clients that can show dialogs (1.21.6 and newer). Other clients write it in the chat.
+text-input-dialogs:
+  # Should text be asked in a dialog? When disabled, it is always written in the chat.
+  enabled: true
+  # The lowest client protocol that gets the dialog when ViaVersion is installed (771 = 1.21.6).
+  min-protocol: 771
+  # Seconds before an unanswered dialog expires.
+  expiry: 600
+  # Should players get Blindness while the dialog is shown? The text reads better on a black background.
+  blind-during-dialogs: true
+
 # Should players be able to build outside their islands?
 # All islands will have the size of the max-island-size * 1.5, which means islands will be connected to each other.
 # It's recommended to have a low max island size when this feature is enabled!

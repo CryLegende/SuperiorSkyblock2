@@ -195,6 +195,10 @@ public class SettingsContainer {
     public final List<String> cropsToGrow;
     public final int cropsInterval;
     public final boolean onlyBackButton;
+    public final boolean textInputDialogs;
+    public final int textInputDialogsMinProtocol;
+    public final long textInputDialogsExpiry;
+    public final boolean textInputDialogsBlind;
     public final boolean buildOutsideIsland;
     public final int defaultDisbandCount;
     public final String defaultLanguage;
@@ -535,6 +539,10 @@ public class SettingsContainer {
         cropsToGrow = Collections.unmodifiableList(config.getStringList("crops-to-grow"));
         cropsInterval = config.getInt("crops-interval", 5);
         onlyBackButton = config.getBoolean("only-back-button", false);
+        textInputDialogs = config.getBoolean("text-input-dialogs.enabled", true);
+        textInputDialogsMinProtocol = config.getInt("text-input-dialogs.min-protocol", 771);
+        textInputDialogsExpiry = Math.max(10L, config.getLong("text-input-dialogs.expiry", 600L));
+        textInputDialogsBlind = config.getBoolean("text-input-dialogs.blind-during-dialogs", true);
         buildOutsideIsland = config.getBoolean("build-outside-island", false);
         defaultDisbandCount = config.getInt("default-disband-count", 5);
         defaultLanguage = config.getString("default-language", "en-US");

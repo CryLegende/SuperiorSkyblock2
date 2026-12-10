@@ -57,6 +57,26 @@ items:
     lore:
       - '&7Add a player that is not on your island'
       - '&7as a friend, even if he is offline.'
+    # The name is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml),
+    # or in the chat for other clients.
+    dialog:
+      # Lines of the title, at the top of the dialog.
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fAdd a Friend'
+      # Lines under the title.
+      text:
+        - '&7Write the name of the player, he keeps his access even when offline.'
+      # Label of the text field.
+      field: '&fPlayer name'
+      # Buttons: the first one adds the player, the second one (also Escape) goes back to the menu.
+      confirm: '&a&lAdd as a Friend'
+      cancel: '&c&lCancel'
+      # Lines shown under the title when the name is refused, the dialog staying open with the name kept.
+      errors:
+        # {0} is the name written.
+        unknown-player: '&cNo player is called &e{0}&c.'
+        empty: '&cWrite the name of a player.'
 
 sounds:
   '@':
