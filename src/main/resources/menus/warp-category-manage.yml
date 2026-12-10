@@ -30,6 +30,20 @@ items:
       - '&f '
       - '&f '
       - '&7&o(( &f&oClick &7&oto rename the category. ))'
+    # The name is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml), or in the chat for other clients.
+    dialog:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fRename the Category'
+      text:
+        - '&7Write the new name of the category.'
+      field: '&fCategory name'
+      confirm: '&a&lRename'
+      cancel: '&c&lCancel'
+      errors:
+        empty: '&cWrite a name for the category.'
+        already-exist: '&cAnother category is already called &e{0}&c.'
+        too-long: '&cThat name is too long.'
   '~':
     type: STONE
     lore:
@@ -41,6 +55,19 @@ items:
       - '&7&o{2} is used for the warp''s public status.'
       - '&7&o(( &f&oRight-Click &7&oto edit the icon. ))'
       - '&7&o(( &f&oLeft-Click &7&oto edit the category''s slot. ))'
+    # The slot (left click) is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml), or in the chat for other clients.
+    dialog:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fSlot of the Category'
+      text:
+        - '&7Write the slot of the category in the warps menu.'
+      field: '&fSlot'
+      confirm: '&a&lChange the slot'
+      cancel: '&c&lCancel'
+      errors:
+        invalid-slot: '&c{0} is not a slot between 0 and {1}.'
+        already-taken: '&cAnother category already has the slot &e{0}&c.'
   '$':
     type: ENDER_PEARL
     name: '&6Island Warps'

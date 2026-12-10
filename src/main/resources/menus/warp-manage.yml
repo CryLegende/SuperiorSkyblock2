@@ -32,6 +32,20 @@ items:
       - '&f '
       - '&f '
       - '&7&o(( &f&oClick &7&oto rename the warp. ))'
+    # The name is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml), or in the chat for other clients.
+    dialog:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fRename the Warp'
+      text:
+        - '&7Write the new name of the warp.'
+      field: '&fWarp name'
+      confirm: '&a&lRename'
+      cancel: '&c&lCancel'
+      errors:
+        empty: '&cWrite a name for the warp.'
+        already-exist: '&cAnother warp is already called &e{0}&c.'
+        too-long: '&cThat name is too long.'
   '~':
     type: STONE
     lore:

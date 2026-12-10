@@ -10,6 +10,8 @@ import com.bgsoftware.superiorskyblock.core.menu.MenuActions;
 import com.bgsoftware.superiorskyblock.core.menu.button.AbstractMenuTemplateButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.AbstractMenuViewButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.MenuTemplateButtonImpl;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialog;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialogs;
 import com.bgsoftware.superiorskyblock.core.menu.view.impl.IslandMenuView;
 import com.bgsoftware.superiorskyblock.core.messages.Message;
 import com.bgsoftware.superiorskyblock.player.chat.PlayerChat;
@@ -17,8 +19,20 @@ import com.bgsoftware.superiorskyblock.api.menu.button.click.ButtonClickContext;
 import org.bukkit.entity.Player;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.Collections;
 
 public class BankCustomDepositButton extends AbstractMenuViewButton<IslandMenuView> {
+
+    public static final String DIALOG_ERROR_INVALID_AMOUNT = "invalid-amount";
+
+    private static final int AMOUNT_MAX_LENGTH = 24;
+
+    public static final TextInputDialog.Texts DEFAULT_DIALOG_TEXTS = TextInputDialog.Texts.of(
+            Arrays.asList("&7&l\u00AB &a&lSkyHand &8&l\u00BB", "&fDeposit Money"),
+            Collections.singletonList("&7Write the amount of money to deposit in the island bank."),
+            "&fAmount", "&a&lDeposit", "&c&lCancel",
+            DIALOG_ERROR_INVALID_AMOUNT, "&c{0} is not a valid amount.");
 
     private BankCustomDepositButton(AbstractMenuTemplateButton<IslandMenuView> templateButton, IslandMenuView menuView) {
         super(templateButton, menuView);
@@ -36,19 +50,42 @@ public class BankCustomDepositButton extends AbstractMenuViewButton<IslandMenuVi
 
         Island island = menuView.getIsland();
 
-        Message.BANK_DEPOSIT_CUSTOM.send(clickedPlayer);
-
         menuView.closeView();
 
-        PlayerChat.listen(player, message -> {
-            try {
-                BigDecimal newAmount = BigDecimal.valueOf(Double.parseDouble(message));
-                BankTransaction bankTransaction = island.getIslandBank().depositMoney(clickedPlayer, newAmount);
-                MenuActions.handleDeposit(clickedPlayer, island, bankTransaction,
-                        getTemplate().successSound, getTemplate().failSound, newAmount);
-            } catch (IllegalArgumentException ex) {
-                Message.INVALID_AMOUNT.send(clickedPlayer, message);
+        TextInputDialogs.ask(player, () -> createAmountDialog(clickedPlayer, island),
+                () -> listenChatInput(player, clickedPlayer, island));
+    }
+
+    private TextInputDialog createAmountDialog(SuperiorPlayer clickedPlayer, Island island) {
+        TextInputDialog.Texts texts = getTemplate().dialogTexts;
+
+        return new TextInputDialog(texts, null, "", AMOUNT_MAX_LENGTH, new TextInputDialog.Callback() {
+
+            @Override
+            public String check(Player player, String text) {
+                try {
+                    BigDecimal.valueOf(Double.parseDouble(text));
+                    return null;
+                } catch (IllegalArgumentException ex) {
+                    Message.INVALID_AMOUNT.send(clickedPlayer, text);
+                    return texts.getError(DIALOG_ERROR_INVALID_AMOUNT, text);
+                }
             }
+
+            @Override
+            public void onSubmit(Player player, String text) {
+                if (plugin.getGrid().getIslandByUUID(island.getUniqueId()) != null)
+                    handleAmount(clickedPlayer, island, text);
+            }
+
+        });
+    }
+
+    private void listenChatInput(Player player, SuperiorPlayer clickedPlayer, Island island) {
+        Message.BANK_DEPOSIT_CUSTOM.send(clickedPlayer);
+
+        PlayerChat.listen(player, message -> {
+            handleAmount(clickedPlayer, island, message);
 
             PlayerChat.remove(player);
 
@@ -56,10 +93,22 @@ public class BankCustomDepositButton extends AbstractMenuViewButton<IslandMenuVi
         });
     }
 
+    private void handleAmount(SuperiorPlayer clickedPlayer, Island island, String message) {
+        try {
+            BigDecimal newAmount = BigDecimal.valueOf(Double.parseDouble(message));
+            BankTransaction bankTransaction = island.getIslandBank().depositMoney(clickedPlayer, newAmount);
+            MenuActions.handleDeposit(clickedPlayer, island, bankTransaction,
+                    getTemplate().successSound, getTemplate().failSound, newAmount);
+        } catch (IllegalArgumentException ex) {
+            Message.INVALID_AMOUNT.send(clickedPlayer, message);
+        }
+    }
+
     public static class Builder extends AbstractMenuTemplateButton.AbstractBuilder<IslandMenuView> {
 
         private GameSound failSound;
         private GameSound successSound;
+        private TextInputDialog.Texts dialogTexts = DEFAULT_DIALOG_TEXTS;
 
         public Builder setSuccessSound(GameSound successSound) {
             this.successSound = successSound;
@@ -71,10 +120,15 @@ public class BankCustomDepositButton extends AbstractMenuViewButton<IslandMenuVi
             return this;
         }
 
+        public Builder setDialogTexts(TextInputDialog.Texts dialogTexts) {
+            this.dialogTexts = dialogTexts;
+            return this;
+        }
+
         @Override
         public MenuTemplateButton<IslandMenuView> build() {
             this.clickSound = null;
-            return new Template(this, successSound, failSound);
+            return new Template(this, successSound, failSound, dialogTexts);
         }
 
     }
@@ -85,11 +139,14 @@ public class BankCustomDepositButton extends AbstractMenuViewButton<IslandMenuVi
         private final GameSound successSound;
         @Nullable
         private final GameSound failSound;
+        private final TextInputDialog.Texts dialogTexts;
 
-        Template(AbstractBuilder<IslandMenuView> builder, @Nullable GameSound successSound, @Nullable GameSound failSound) {
+        Template(AbstractBuilder<IslandMenuView> builder, @Nullable GameSound successSound, @Nullable GameSound failSound,
+                 TextInputDialog.Texts dialogTexts) {
             super(builder, BankCustomDepositButton.class, BankCustomDepositButton::new);
             this.successSound = successSound;
             this.failSound = failSound;
+            this.dialogTexts = dialogTexts;
         }
 
     }

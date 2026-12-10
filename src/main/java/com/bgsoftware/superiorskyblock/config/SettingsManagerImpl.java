@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.config;
 
+import com.bgsoftware.common.annotations.Nullable;
 import com.bgsoftware.common.config.CommentedConfiguration;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.config.SettingsManager;
@@ -31,6 +32,7 @@ import com.bgsoftware.superiorskyblock.core.events.plugin.PluginEventsFactory;
 import com.bgsoftware.superiorskyblock.core.logging.Log;
 import com.bgsoftware.superiorskyblock.player.inventory.ClearActions;
 import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -502,6 +504,11 @@ public class SettingsManagerImpl extends Manager implements SettingsManager {
 
     public boolean isTextInputDialogsBlind() {
         return this.global.isTextInputDialogsBlind();
+    }
+
+    @Nullable
+    public ConfigurationSection getTextInputDialogsSection() {
+        return this.global.getTextInputDialogsSection();
     }
 
     @Override

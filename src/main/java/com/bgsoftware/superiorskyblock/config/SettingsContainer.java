@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.config;
 
+import com.bgsoftware.common.annotations.Nullable;
 import com.bgsoftware.common.config.CommentedConfiguration;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.config.SettingsManager;
@@ -199,6 +200,8 @@ public class SettingsContainer {
     public final int textInputDialogsMinProtocol;
     public final long textInputDialogsExpiry;
     public final boolean textInputDialogsBlind;
+    @Nullable
+    public final ConfigurationSection textInputDialogsSection;
     public final boolean buildOutsideIsland;
     public final int defaultDisbandCount;
     public final String defaultLanguage;
@@ -543,6 +546,7 @@ public class SettingsContainer {
         textInputDialogsMinProtocol = config.getInt("text-input-dialogs.min-protocol", 771);
         textInputDialogsExpiry = Math.max(10L, config.getLong("text-input-dialogs.expiry", 600L));
         textInputDialogsBlind = config.getBoolean("text-input-dialogs.blind-during-dialogs", true);
+        textInputDialogsSection = config.getConfigurationSection("text-input-dialogs");
         buildOutsideIsland = config.getBoolean("build-outside-island", false);
         defaultDisbandCount = config.getInt("default-disband-count", 5);
         defaultLanguage = config.getString("default-language", "en-US");

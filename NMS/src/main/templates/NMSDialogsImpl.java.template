@@ -34,6 +34,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.CommonButtonData;
@@ -95,6 +96,8 @@ public class NMSDialogsImpl implements NMSDialogs {
     private static final String TEXT_INPUT_FIELD = "text";
     private static final int TEXT_INPUT_WIDTH = 300;
     private static final int TEXT_INPUT_BUTTON_WIDTH = 150;
+    private static final int TEXT_INPUT_LINE_HEIGHT = 12;
+    private static final int TEXT_INPUT_MAX_FIELD_HEIGHT = 180;
 
     // Keys shared with the dialogs of the SkyHand plugins: time of the last dialog shown, and of the dialog that
     // blinded the player (present only while a dialog Blindness is on).
@@ -185,8 +188,13 @@ public class NMSDialogsImpl implements NMSDialogs {
         for (String line : request.getText())
             bodies.add(new PlainMessage(titleParser.parse(line), TEXT_INPUT_WIDTH));
 
+        // A field of several lines, as high as its lines up to a limit (it scrolls beyond).
+        Optional<TextInput.MultilineOptions> multiline = request.getMaxLines() <= 1 ? Optional.empty() :
+                Optional.of(new TextInput.MultilineOptions(Optional.of(request.getMaxLines()),
+                        Optional.of(Math.min(TEXT_INPUT_LINE_HEIGHT * request.getMaxLines(), TEXT_INPUT_MAX_FIELD_HEIGHT))));
+
         Input input = new Input(TEXT_INPUT_FIELD, new TextInput(TEXT_INPUT_WIDTH, titleParser.parse(request.getLabel()),
-                true, request.getInitial(), request.getMaxLength(), Optional.empty()));
+                true, request.getInitial(), request.getMaxLength(), multiline));
 
         CommonDialogData dialogData = new CommonDialogData(
                 Component.empty(),
@@ -206,6 +214,21 @@ public class NMSDialogsImpl implements NMSDialogs {
                 getTextInputKey(token, TEXT_INPUT_CANCEL), Optional.empty()))));
 
         ((CraftPlayer) player).getHandle().openDialog(Holder.direct(new ConfirmationDialog(dialogData, confirmButton, cancelButton)));
+    }
+
+    @Override
+    public void sendTextInputChoice(Player player, String token, String line, String confirmLabel, String cancelLabel) {
+        TitleParser titleParser = TITLE_PARSER.get();
+
+        MutableComponent message = titleParser.parse(line).copy();
+        message.append(Component.literal(" "));
+        message.append(titleParser.parse(confirmLabel).copy().withStyle(style -> style.withClickEvent(
+                new ClickEvent.Custom(getTextInputKey(token, TEXT_INPUT_SUBMIT), Optional.empty()))));
+        message.append(Component.literal(" "));
+        message.append(titleParser.parse(cancelLabel).copy().withStyle(style -> style.withClickEvent(
+                new ClickEvent.Custom(getTextInputKey(token, TEXT_INPUT_CANCEL), Optional.empty()))));
+
+        ((CraftPlayer) player).getHandle().sendSystemMessage(message);
     }
 
     @Override

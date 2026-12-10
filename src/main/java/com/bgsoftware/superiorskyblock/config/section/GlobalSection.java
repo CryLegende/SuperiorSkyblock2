@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.config.section;
 
+import com.bgsoftware.common.annotations.Nullable;
 import com.bgsoftware.superiorskyblock.api.config.SettingsManager;
 import com.bgsoftware.superiorskyblock.api.enums.TopIslandMembersSorting;
 import com.bgsoftware.superiorskyblock.api.handlers.BlockValuesManager;
@@ -9,6 +10,8 @@ import com.bgsoftware.superiorskyblock.api.objects.Pair;
 import com.bgsoftware.superiorskyblock.api.player.inventory.ClearAction;
 import com.bgsoftware.superiorskyblock.api.player.respawn.RespawnAction;
 import com.bgsoftware.superiorskyblock.config.SettingsContainerHolder;
+
+import org.bukkit.configuration.ConfigurationSection;
 
 import java.math.BigInteger;
 import java.math.RoundingMode;
@@ -281,6 +284,11 @@ public class GlobalSection extends SettingsContainerHolder {
 
     public boolean isTextInputDialogsBlind() {
         return getContainer().textInputDialogsBlind;
+    }
+
+    @Nullable
+    public ConfigurationSection getTextInputDialogsSection() {
+        return getContainer().textInputDialogsSection;
     }
 
     public boolean isBuildOutsideIsland() {

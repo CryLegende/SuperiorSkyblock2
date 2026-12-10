@@ -432,9 +432,11 @@ public class GridManagerImpl extends Manager implements GridManager {
         if (previewLocation != null && previewLocation.getWorld() != null) {
             superiorPlayer.teleportWithResult(previewLocation, result -> {
                 if (result == PlayerTeleportAlgorithm.TeleportResult.SUCCESS) {
-                    this.islandPreviews.startIslandPreview(new SIslandPreview(superiorPlayer, previewLocation, schematic, islandName, superiorPlayer.asPlayer().getGameMode()));
+                    SIslandPreview islandPreview = new SIslandPreview(superiorPlayer, previewLocation, schematic, islandName, superiorPlayer.asPlayer().getGameMode());
+                    this.islandPreviews.startIslandPreview(islandPreview);
                     BukkitExecutor.ensureMain(() -> superiorPlayer.runIfOnline(player -> player.setGameMode(plugin.getSettings().getIslandPreviews().getGameMode())));
                     Message.ISLAND_PREVIEW_START.send(superiorPlayer, schematic.getName());
+                    islandPreview.sendChoice();
                 }
             });
         }

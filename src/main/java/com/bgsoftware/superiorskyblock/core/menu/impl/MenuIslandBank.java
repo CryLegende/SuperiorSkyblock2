@@ -18,6 +18,7 @@ import com.bgsoftware.superiorskyblock.core.menu.button.impl.BankCustomWithdrawB
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.BankDepositButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.BankWithdrawButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.OpenBankLogsButton;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialog;
 import com.bgsoftware.superiorskyblock.core.menu.view.impl.IslandMenuView;
 import com.bgsoftware.superiorskyblock.core.menu.view.args.IslandViewArgs;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -69,6 +70,8 @@ public class MenuIslandBank extends AbstractMenu<IslandMenuView, IslandViewArgs>
                         double withdrawPercentage = cfg.getDouble("items." + itemChar + ".bank-action.withdraw");
                         if (withdrawPercentage <= 0) {
                             patternBuilder.mapButtons(slots, new BankCustomWithdrawButton.Builder()
+                                    .setDialogTexts(TextInputDialog.Texts.parseItem(cfg, itemChar,
+                                            BankCustomWithdrawButton.DEFAULT_DIALOG_TEXTS))
                                     .setFailSound(failSound).setSuccessSound(successSound));
                         } else {
                             patternBuilder.mapButtons(slots, new BankWithdrawButton.Builder(withdrawPercentage)
@@ -82,6 +85,8 @@ public class MenuIslandBank extends AbstractMenu<IslandMenuView, IslandViewArgs>
                         double depositPercentage = cfg.getDouble("items." + itemChar + ".bank-action.deposit");
                         if (depositPercentage <= 0) {
                             patternBuilder.mapButtons(slots, new BankCustomDepositButton.Builder()
+                                    .setDialogTexts(TextInputDialog.Texts.parseItem(cfg, itemChar,
+                                            BankCustomDepositButton.DEFAULT_DIALOG_TEXTS))
                                     .setFailSound(failSound).setSuccessSound(successSound));
                         } else {
                             patternBuilder.mapButtons(slots, new BankDepositButton.Builder(depositPercentage)

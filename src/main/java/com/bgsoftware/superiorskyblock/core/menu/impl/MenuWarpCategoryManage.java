@@ -16,6 +16,7 @@ import com.bgsoftware.superiorskyblock.core.menu.MenuSlotsMap;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.WarpCategoryManageIconButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.WarpCategoryManageRenameButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.WarpCategoryManageWarpsButton;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialog;
 import com.bgsoftware.superiorskyblock.core.menu.parser.MenuParserImpl;
 import com.bgsoftware.superiorskyblock.core.menu.parser.MenuParserUtils;
 import com.bgsoftware.superiorskyblock.core.menu.view.AbstractMenuView;
@@ -63,9 +64,11 @@ public class MenuWarpCategoryManage extends AbstractMenu<MenuWarpCategoryManage.
                 MenuParserUtils.getSound(cfg.getConfigurationSection("success-update-sound")) : null;
 
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "category-rename", menuSlotsMap),
-                new WarpCategoryManageRenameButton.Builder());
+                new WarpCategoryManageRenameButton.Builder(TextInputDialog.Texts.parseButton(cfg, "category-rename",
+                        WarpCategoryManageRenameButton.DEFAULT_DIALOG_TEXTS)));
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "category-icon", menuSlotsMap),
-                new WarpCategoryManageIconButton.Builder());
+                new WarpCategoryManageIconButton.Builder(TextInputDialog.Texts.parseButton(cfg, "category-icon",
+                        WarpCategoryManageIconButton.DEFAULT_DIALOG_TEXTS)));
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "category-warps", menuSlotsMap),
                 new WarpCategoryManageWarpsButton.Builder());
 

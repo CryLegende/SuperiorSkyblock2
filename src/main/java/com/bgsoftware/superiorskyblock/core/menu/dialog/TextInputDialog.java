@@ -22,6 +22,7 @@ public class TextInputDialog {
     private final String error;
     private final String initial;
     private final int maxLength;
+    private final int maxLines;
     private final Callback callback;
 
     /**
@@ -32,7 +33,17 @@ public class TextInputDialog {
      * @param callback  what is done with the answer
      */
     public TextInputDialog(Texts texts, @Nullable String error, String initial, int maxLength, Callback callback) {
+        this(texts, error, initial, maxLength, 1, callback);
+    }
+
+    /**
+     * @param maxLines the most lines the field accepts: more than one gives a field of several lines, its lines
+     *                 being separated by \n in the text
+     */
+    public TextInputDialog(Texts texts, @Nullable String error, String initial, int maxLength, int maxLines,
+                           Callback callback) {
         this.texts = texts;
+        this.maxLines = Math.max(1, maxLines);
         this.error = error == null || error.isEmpty() ? null : error;
         this.maxLength = Math.max(1, maxLength);
         // The client refuses a dialog whose initial text is longer than the field.
@@ -73,6 +84,13 @@ public class TextInputDialog {
         return maxLength;
     }
 
+    /**
+     * The most lines of the field, 1 for a field of one line.
+     */
+    public int getMaxLines() {
+        return maxLines;
+    }
+
     public Callback getCallback() {
         return callback;
     }
@@ -81,7 +99,7 @@ public class TextInputDialog {
      * The same dialog, shown again with an error line under the title and the text the player wrote.
      */
     public TextInputDialog withError(@Nullable String error, String written) {
-        return new TextInputDialog(texts, error, written, maxLength, callback);
+        return new TextInputDialog(texts, error, written, maxLength, maxLines, callback);
     }
 
     /**
@@ -180,6 +198,46 @@ public class TextInputDialog {
         }
 
         /**
+         * Reads the dialog section of the item of a menu file (items.&lt;item&gt;.dialog).
+         */
+        public static Texts parseItem(ConfigurationSection menuConfig, String item, Texts defaults) {
+            return parse(menuConfig.getConfigurationSection("items." + item + ".dialog"), defaults);
+        }
+
+        /**
+         * Reads the dialog section of the item of a menu file that is placed at the given button key (a key of the
+         * menu file whose value is the character of the item).
+         */
+        public static Texts parseButton(ConfigurationSection menuConfig, String buttonKey, Texts defaults) {
+            for (char item : menuConfig.getString(buttonKey, "").toCharArray()) {
+                ConfigurationSection section = menuConfig.getConfigurationSection("items." + item + ".dialog");
+                if (section != null)
+                    return parse(section, defaults);
+            }
+            return defaults;
+        }
+
+        public List<String> getText() {
+            return text;
+        }
+
+        public String getConfirmLabel() {
+            return confirm;
+        }
+
+        public String getCancelLabel() {
+            return cancel;
+        }
+
+        /**
+         * The same texts with {0}, {1}... replaced by the given values in the title, text, field and buttons.
+         */
+        public Texts format(Object... args) {
+            return new Texts(replace(title, args), replace(text, args), replace(field, args), replace(confirm, args),
+                    replace(cancel, args), errors);
+        }
+
+        /**
          * An error line, with {0}, {1}... replaced by the given values, or an empty line if there is none.
          */
         public String getError(String key, Object... args) {
@@ -187,6 +245,19 @@ public class TextInputDialog {
             for (int i = 0; i < args.length; ++i)
                 error = error.replace("{" + i + "}", String.valueOf(args[i]));
             return error;
+        }
+
+        private static String replace(String line, Object[] args) {
+            for (int i = 0; i < args.length; ++i)
+                line = line.replace("{" + i + "}", String.valueOf(args[i]));
+            return line;
+        }
+
+        private static List<String> replace(List<String> lines, Object[] args) {
+            List<String> replaced = new ArrayList<>(lines.size());
+            for (String line : lines)
+                replaced.add(replace(line, args));
+            return Collections.unmodifiableList(replaced);
         }
 
         private static List<String> readLines(ConfigurationSection section, String path, List<String> def) {

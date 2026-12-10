@@ -10,6 +10,7 @@ import com.bgsoftware.superiorskyblock.api.menu.view.ViewArgs;
 import com.bgsoftware.superiorskyblock.api.world.GameSound;
 import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer;
 import com.bgsoftware.superiorskyblock.core.menu.MenuSlotsMap;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialog;
 import com.bgsoftware.superiorskyblock.core.menu.parser.MenuParserImpl;
 import com.bgsoftware.superiorskyblock.core.menu.AbstractMenu;
 import com.bgsoftware.superiorskyblock.core.menu.MenuIdentifiers;
@@ -62,7 +63,8 @@ public class MenuWarpManage extends AbstractMenu<MenuWarpManage.View, MenuWarpMa
                 MenuParserUtils.getSound(cfg.getConfigurationSection("success-update-sound")) : null;
 
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "warp-rename", menuSlotsMap),
-                new WarpManageRenameButton.Builder());
+                new WarpManageRenameButton.Builder(TextInputDialog.Texts.parseButton(cfg, "warp-rename",
+                        WarpManageRenameButton.DEFAULT_DIALOG_TEXTS)));
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "warp-icon", menuSlotsMap),
                 new WarpManageIconButton.Builder());
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "warp-location", menuSlotsMap),

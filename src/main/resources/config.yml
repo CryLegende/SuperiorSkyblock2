@@ -782,6 +782,39 @@ text-input-dialogs:
   expiry: 600
   # Should players get Blindness while the dialog is shown? The text reads better on a black background.
   blind-during-dialogs: true
+  # Texts of the dialogs of the config editor and of the island preview, which have no menu file.
+  # The texts of the other dialogs are in the menu file that owns the button (items.<item>.dialog).
+  # {0} is the path edited.
+  config-editor:
+    value:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fConfig Editor'
+      text:
+        - '&7New value of &e{0}&7.'
+      field: '&fValue'
+      confirm: '&a&lSave'
+      cancel: '&c&lCancel'
+      errors:
+        # {0} is the text written.
+        invalid-number: '&c{0} is not a valid number.'
+    # A list is written as a whole, one value per line.
+    list:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fConfig Editor'
+      text:
+        - '&7Values of &e{0}&7, one per line.'
+      field: '&fValues'
+      confirm: '&a&lSave'
+      cancel: '&c&lCancel'
+  # A dialog would hide the island during an island preview, so the choice is a line of the chat with two labels to
+  # click (clients 1.21.6 and newer). The words typed in the chat work for every client.
+  island-preview:
+    text:
+      - '&7&l« &e&lPreview &8&l» &7Click to choose:'
+    confirm: '&a&l[Create the island]'
+    cancel: '&c&l[Cancel]'
 
 # Should players be able to build outside their islands?
 # All islands will have the size of the max-island-size * 1.5, which means islands will be connected to each other.

@@ -29,6 +29,12 @@ public interface NMSDialogs {
     void openTextInput(Player player, TextInputDialog request, String token);
 
     /**
+     * Sends a line of the chat followed by two clickable labels, that send the same clicks as the buttons of a text
+     * input dialog (superiorskyblock:text_input/&lt;token&gt;/submit and /cancel), without a text.
+     */
+    void sendTextInputChoice(Player player, String token, String line, String confirmLabel, String cancelLabel);
+
+    /**
      * Closes the text input dialog shown at the given time, unless another dialog was shown since or an inventory
      * is open.
      */

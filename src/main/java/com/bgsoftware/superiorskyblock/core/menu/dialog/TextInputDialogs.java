@@ -18,6 +18,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
  * Text written by players from menus, asked in a native dialog (clients 1.21.6 and newer) instead of the chat.
@@ -40,6 +41,7 @@ public final class TextInputDialogs {
     private static final int TOKEN_LENGTH = 32;
 
     private static final Map<UUID, Pending> pendingDialogs = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingChoice> pendingChoices = new ConcurrentHashMap<>();
 
     private TextInputDialogs() {
 
@@ -52,6 +54,58 @@ public final class TextInputDialogs {
         if (!plugin.getSettings().isTextInputDialogs() || !plugin.getNMSDialogs().isPresent())
             return false;
         return getClientProtocol(player) >= plugin.getSettings().getTextInputDialogsMinProtocol();
+    }
+
+    /**
+     * Asks a text in a dialog when the client can show it, in the chat otherwise. The menu of the player must already
+     * be closed: the dialog is shown on the next tick, once it is. May be called from any thread.
+     *
+     * @param dialog       creates the dialog, called on the main thread
+     * @param chatFallback asks the text in the chat, called on the main thread when the dialog cannot be shown
+     */
+    public static void ask(Player player, Supplier<TextInputDialog> dialog, Runnable chatFallback) {
+        if (!isSupported(player)) {
+            BukkitExecutor.ensureMain(chatFallback);
+            return;
+        }
+
+        BukkitExecutor.sync(() -> {
+            if (player.isOnline() && !open(player, dialog.get()))
+                chatFallback.run();
+        });
+    }
+
+    /**
+     * Sends a line of the chat with two buttons to click, for a choice that is made while the player looks at the
+     * world (a dialog would hide it). The buttons are clickable chat components of clients 1.21.6 and newer.
+     * A button is accepted once, before the choice expires, and the choice is dropped when the player quits.
+     *
+     * @return false when the client cannot click it: the choice is made by typing
+     */
+    public static boolean sendChoice(Player player, String line, String confirmLabel, String cancelLabel,
+                                     Runnable onConfirm, Runnable onCancel) {
+        NMSDialogs nmsDialogs = plugin.getNMSDialogs().orElse(null);
+        if (nmsDialogs == null || !isSupported(player) || !player.isOnline())
+            return false;
+
+        PendingChoice choice = new PendingChoice(newToken(), onConfirm, onCancel);
+        PendingChoice replaced = pendingChoices.put(player.getUniqueId(), choice);
+        if (replaced != null)
+            replaced.cancelExpiry();
+
+        try {
+            nmsDialogs.sendTextInputChoice(player, choice.token, line, confirmLabel, cancelLabel);
+        } catch (Throwable error) {
+            pendingChoices.remove(player.getUniqueId(), choice);
+            Log.error(error, "Could not send a choice line to ", player.getName(), ":");
+            return false;
+        }
+
+        UUID playerUUID = player.getUniqueId();
+        choice.expiryTask = BukkitExecutor.sync(() -> pendingChoices.remove(playerUUID, choice),
+                plugin.getSettings().getTextInputDialogsExpiry() * 20L);
+
+        return true;
     }
 
     /**
@@ -97,6 +151,22 @@ public final class TextInputDialogs {
      */
     public static void handleResponse(Player player, String token, boolean confirmed, @Nullable String text) {
         UUID playerUUID = player.getUniqueId();
+
+        PendingChoice choice = pendingChoices.get(playerUUID);
+        if (choice != null && choice.matches(token)) {
+            if (pendingChoices.remove(playerUUID, choice)) {
+                choice.cancelExpiry();
+                BukkitExecutor.ensureMain(() -> {
+                    try {
+                        (confirmed ? choice.onConfirm : choice.onCancel).run();
+                    } catch (Throwable error) {
+                        Log.error(error, "An unexpected error occurred while handling the choice of ", player.getName(), ":");
+                    }
+                });
+            }
+            return;
+        }
+
         Pending ticket = pendingDialogs.get(playerUUID);
 
         if (ticket == null) {
@@ -179,6 +249,10 @@ public final class TextInputDialogs {
      * The player left: his dialog is dropped and his sight given back, so the effect is not saved with him.
      */
     public static void onQuit(Player player) {
+        PendingChoice choice = pendingChoices.remove(player.getUniqueId());
+        if (choice != null)
+            choice.cancelExpiry();
+
         Pending ticket = pendingDialogs.remove(player.getUniqueId());
         if (ticket != null) {
             ticket.cancelExpiry();
@@ -211,6 +285,10 @@ public final class TextInputDialogs {
      * Closes every dialog and gives the sight back (plugin disabled). Must be called on the main thread.
      */
     public static void closeAll() {
+        for (PendingChoice choice : pendingChoices.values())
+            choice.cancelExpiry();
+        pendingChoices.clear();
+
         Iterator<Map.Entry<UUID, Pending>> iterator = pendingDialogs.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<UUID, Pending> entry = iterator.next();
@@ -292,6 +370,33 @@ public final class TextInputDialogs {
             this.request = request;
             this.shownAt = shownAt;
             this.expiresAt = expiresAt;
+        }
+
+        boolean matches(@Nullable String token) {
+            return token != null && token.length() == TOKEN_LENGTH && MessageDigest.isEqual(
+                    this.token.getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8));
+        }
+
+        void cancelExpiry() {
+            BukkitTask expiryTask = this.expiryTask;
+            if (expiryTask != null)
+                expiryTask.cancel();
+        }
+
+    }
+
+    private static final class PendingChoice {
+
+        private final String token;
+        private final Runnable onConfirm;
+        private final Runnable onCancel;
+        @Nullable
+        private volatile BukkitTask expiryTask;
+
+        PendingChoice(String token, Runnable onConfirm, Runnable onCancel) {
+            this.token = token;
+            this.onConfirm = onConfirm;
+            this.onCancel = onCancel;
         }
 
         boolean matches(@Nullable String token) {

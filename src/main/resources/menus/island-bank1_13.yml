@@ -33,6 +33,18 @@ items:
       - '&7Deposit money into the bank.'
     bank-action:
       deposit: 0.0
+    # The amount is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml), or in the chat for other clients.
+    dialog:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fDeposit Money'
+      text:
+        - '&7Write the amount of money to deposit in the island bank.'
+      field: '&fAmount'
+      confirm: '&a&lDeposit'
+      cancel: '&c&lCancel'
+      errors:
+        invalid-amount: '&c{0} is not a valid amount.'
   '$':
     type: LIME_STAINED_GLASS_PANE
     name: '&aDeposit All Money'
@@ -54,6 +66,18 @@ items:
       - '&7Withdraw money from the bank.'
     bank-action:
       withdraw: 0.0
+    # The amount is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml), or in the chat for other clients.
+    dialog:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fWithdraw Money'
+      text:
+        - '&7Write the amount of money to withdraw from the island bank.'
+      field: '&fAmount'
+      confirm: '&a&lWithdraw'
+      cancel: '&c&lCancel'
+      errors:
+        invalid-amount: '&c{0} is not a valid amount.'
   '&':
     type: RED_STAINED_GLASS_PANE
     name: '&aWithdraw All Money'

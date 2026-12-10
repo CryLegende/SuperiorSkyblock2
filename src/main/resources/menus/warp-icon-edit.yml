@@ -29,6 +29,19 @@ items:
       - '&f '
       - '&f '
       - '&7&o(( &f&oClick &7&oto edit the item type. ))'
+    # The item is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml), or in the chat for other clients.
+    dialog:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fItem of the Icon'
+      text:
+        - '&7Write the name of the item, such as DIAMOND.'
+      field: '&fItem'
+      confirm: '&a&lChange the item'
+      cancel: '&c&lCancel'
+      errors:
+        invalid-material: '&c{0} is not an item.'
+        invalid-data: '&c{0} is not a valid item data.'
   '~':
     type: ANVIL
     name: '&6Set Name'
@@ -36,6 +49,18 @@ items:
       - '&f '
       - '&f '
       - '&7&o(( &f&oClick &7&oto edit the item name. ))'
+    # The name is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml), or in the chat for other clients.
+    dialog:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fName of the Icon'
+      text:
+        - '&7Write the name shown on the icon.'
+      field: '&fName'
+      confirm: '&a&lRename'
+      cancel: '&c&lCancel'
+      errors:
+        empty: '&cWrite a name for the icon.'
   '$':
     type: PAPER
     name: '&6Set Lore'
@@ -43,6 +68,18 @@ items:
       - '&f '
       - '&f '
       - '&7&o(( &f&oClick &7&oto edit the item lore. ))'
+    # The description is written in a native dialog (clients 1.21.6 and newer, see text-input-dialogs in config.yml), or in the chat for other clients (lines separated by \n).
+    dialog:
+      title:
+        - '&7&l« &a&lSkyHand &8&l»'
+        - '&fDescription of the Icon'
+      text:
+        - '&7Write one line of the description per line of the field.'
+      field: '&fDescription'
+      confirm: '&a&lChange the description'
+      cancel: '&c&lCancel'
+      errors:
+        empty: '&cWrite at least one line.'
   '%':
     type: EMERALD
     name: '&6Confirm Changes'

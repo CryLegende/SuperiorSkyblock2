@@ -8,6 +8,7 @@ import com.bgsoftware.superiorskyblock.api.menu.Menu;
 import com.bgsoftware.superiorskyblock.api.menu.layout.MenuLayout;
 import com.bgsoftware.superiorskyblock.api.menu.view.MenuView;
 import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer;
+import com.bgsoftware.superiorskyblock.core.menu.dialog.TextInputDialog;
 import com.bgsoftware.superiorskyblock.core.menu.parser.MenuParserImpl;
 import com.bgsoftware.superiorskyblock.core.itemstack.ItemBuilder;
 import com.bgsoftware.superiorskyblock.core.menu.AbstractMenu;
@@ -49,11 +50,14 @@ public class MenuWarpCategoryIconEdit extends AbstractMenu<AbstractIconProviderM
         MenuLayout.Builder<AbstractIconProviderMenu.View<WarpCategory>> patternBuilder = menuParseResult.getLayoutBuilder();
 
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "icon-type", menuSlotsMap),
-                new IconEditTypeButton.Builder<>(Message.WARP_CATEGORY_ICON_NEW_TYPE));
+                new IconEditTypeButton.Builder<>(Message.WARP_CATEGORY_ICON_NEW_TYPE,
+                        TextInputDialog.Texts.parseButton(cfg, "icon-type", IconEditTypeButton.DEFAULT_DIALOG_TEXTS)));
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "icon-rename", menuSlotsMap),
-                new IconRenameButton.Builder<>(Message.WARP_CATEGORY_ICON_NEW_NAME));
+                new IconRenameButton.Builder<>(Message.WARP_CATEGORY_ICON_NEW_NAME,
+                        TextInputDialog.Texts.parseButton(cfg, "icon-rename", IconRenameButton.DEFAULT_DIALOG_TEXTS)));
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "icon-relore", menuSlotsMap),
-                new IconEditLoreButton.Builder<>(Message.WARP_CATEGORY_ICON_NEW_LORE));
+                new IconEditLoreButton.Builder<>(Message.WARP_CATEGORY_ICON_NEW_LORE,
+                        TextInputDialog.Texts.parseButton(cfg, "icon-relore", IconEditLoreButton.DEFAULT_DIALOG_TEXTS)));
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "icon-confirm", menuSlotsMap),
                 new WarpCategoryIconEditConfirmButton.Builder());
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "icon-slots", menuSlotsMap),
