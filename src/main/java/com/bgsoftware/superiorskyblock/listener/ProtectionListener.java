@@ -69,6 +69,8 @@ public class ProtectionListener extends AbstractGameEventListener {
     @Nullable
     private static final EntityType WIND_CHARGE = EnumHelper.getEnum(EntityType.class, "WIND_CHARGE");
     @Nullable
+    private static final Material ICICLE = EnumHelper.getEnum(Material.class, "ICICLE");
+    @Nullable
     private static final Material POINTED_DRIPSTONE = EnumHelper.getEnum(Material.class, "POINTED_DRIPSTONE");
     @Nullable
     private static final EntityType TRIDENT = EnumHelper.getEnum(EntityType.class, "TRIDENT");
@@ -638,7 +640,7 @@ public class ProtectionListener extends AbstractGameEventListener {
                         islandPrivilege = plugin.getSettings().getInteractablesMap()
                                 .getRequiredPrivilege(ConstantKeys.TARGET);
                     } else if (hitBlockType == CHORUS_FLOWER || hitBlockType == DECORATED_POT || (entityType == TRIDENT
-                            && (hitBlockType == POINTED_DRIPSTONE || hitBlockType == SULFUR_SPIKE))) {
+                            && (hitBlockType == ICICLE || hitBlockType == POINTED_DRIPSTONE || hitBlockType == SULFUR_SPIKE))) {
                         islandPrivilege = IslandPrivileges.BREAK;
                     } else {
                         islandPrivilege = null;
