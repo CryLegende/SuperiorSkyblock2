@@ -3,6 +3,7 @@ package com.bgsoftware.superiorskyblock.island.bank;
 import com.bgsoftware.common.annotations.Nullable;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.enums.BankAction;
+import com.bgsoftware.superiorskyblock.api.events.IslandBankTransactionEvent;
 import com.bgsoftware.superiorskyblock.api.hooks.EconomyProvider;
 import com.bgsoftware.superiorskyblock.api.island.Island;
 import com.bgsoftware.superiorskyblock.api.island.bank.BankTransaction;
@@ -126,6 +127,8 @@ public class SIslandBank implements IslandBank {
                     System.currentTimeMillis(), failureReason, MONEY_FAILURE);
         }
 
+        callTransactionEvent(bankTransaction, superiorPlayer.asPlayer(), false);
+
         return bankTransaction;
     }
 
@@ -163,6 +166,8 @@ public class SIslandBank implements IslandBank {
 
         plugin.getMenus().refreshBankLogs(island);
         plugin.getMenus().refreshIslandBank(island);
+
+        callTransactionEvent(bankTransaction, commandSender, true);
 
         return bankTransaction;
     }
@@ -235,6 +240,8 @@ public class SIslandBank implements IslandBank {
             bankTransaction = new SBankTransaction(superiorPlayer.getUniqueId(), BankAction.WITHDRAW_FAILED, position, System.currentTimeMillis(), failureReason, MONEY_FAILURE);
         }
 
+        callTransactionEvent(bankTransaction, superiorPlayer.asPlayer(), false);
+
         return bankTransaction;
     }
 
@@ -252,12 +259,13 @@ public class SIslandBank implements IslandBank {
         PluginEvent<PluginEventArgs.IslandBankWithdraw> event = PluginEventsFactory.callIslandBankWithdrawEvent(
                 island, commandSender, amount);
 
+        // Recorded as a withdraw (upstream wrote DEPOSIT_*, so the history showed an admin withdraw as a deposit).
         BankAction bankAction;
         if (event.isCancelled()) {
-            bankAction = BankAction.DEPOSIT_FAILED;
+            bankAction = BankAction.WITHDRAW_FAILED;
             Log.debugResult(Debug.WITHDRAW_MONEY, "Return Failure", "Event Cancelled");
         } else {
-            bankAction = BankAction.DEPOSIT_COMPLETED;
+            bankAction = BankAction.WITHDRAW_COMPLETED;
             Log.debugResult(Debug.WITHDRAW_MONEY, "Return Success", amount);
         }
         BankTransaction bankTransaction = new SBankTransaction(senderUUID, bankAction, position,
@@ -272,6 +280,8 @@ public class SIslandBank implements IslandBank {
 
         plugin.getMenus().refreshBankLogs(island);
         plugin.getMenus().refreshIslandBank(island);
+
+        callTransactionEvent(bankTransaction, commandSender, true);
 
         return bankTransaction;
     }
@@ -306,6 +316,18 @@ public class SIslandBank implements IslandBank {
 
         if (save) {
             IslandsDatabaseBridge.saveBankTransaction(island, bankTransaction);
+        }
+    }
+
+    /**
+     * Tells listeners that a transaction was made, completed or failed. A listener that throws never undoes the
+     * transaction: the balance was already changed.
+     */
+    private void callTransactionEvent(BankTransaction bankTransaction, @Nullable CommandSender sender, boolean admin) {
+        try {
+            Bukkit.getPluginManager().callEvent(new IslandBankTransactionEvent(island, bankTransaction, sender, admin));
+        } catch (Throwable error) {
+            Log.error(error, "An unexpected error occurred while calling IslandBankTransactionEvent:");
         }
     }
 
