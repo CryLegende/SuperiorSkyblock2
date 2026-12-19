@@ -108,10 +108,26 @@ public class EntityTeleports {
 
         Log.debug(Debug.FIND_SAFE_TELEPORT, island.getOwner().getName(), dimension.getName());
 
+        // The spawn's home is always used as it is: no block to read.
+        if (island.isSpawn()) {
+            Log.debugResult(Debug.FIND_SAFE_TELEPORT, "Result Location", homeLocation);
+            result.complete(homeLocation);
+            return;
+        }
+
+        // The checks below read the blocks of the home: its chunk is loaded off the main thread first, so a chunk
+        // that is not loaded yet never stalls the server.
+        ChunksProvider.loadChunk(ChunkPosition.of(homeLocation), ChunkLoadReason.FIND_SAFE_SPOT, homeChunk ->
+                findIslandSafeLocationHomeLoaded(island, dimension, homeLocation, islandsWorld, rotationYaw, rotationPitch, result));
+    }
+
+    private static void findIslandSafeLocationHomeLoaded(Island island, Dimension dimension, Location homeLocation,
+                                                         World islandsWorld, float rotationYaw, float rotationPitch,
+                                                         CompletableFuture<Location> result) {
         // We first check that the home location is safe. If it is, we can return.
         {
             Block homeLocationBlock = homeLocation.getBlock();
-            if (island.isSpawn() || WorldBlocks.isSafeBlock(homeLocationBlock)) {
+            if (WorldBlocks.isSafeBlock(homeLocationBlock)) {
                 Log.debugResult(Debug.FIND_SAFE_TELEPORT, "Result Location", homeLocation);
                 result.complete(homeLocation);
                 return;

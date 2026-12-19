@@ -5000,21 +5000,26 @@ public class SIsland implements Island {
 
         superiorPlayer.setTeleportTask(null);
 
-        if (!isInsideRange(location) || !WorldBlocks.isSafeBlock(location.getBlock())) {
-            Message.UNSAFE_WARP.send(superiorPlayer);
-            if (plugin.getSettings().getDeleteUnsafeWarps())
-                deleteWarp(islandWarp.getName());
-            return;
-        }
-
-        superiorPlayer.teleportWithResult(location, result -> {
-            if (result == PlayerTeleportAlgorithm.TeleportResult.SUCCESS) {
-                Message.TELEPORTED_TO_WARP.send(superiorPlayer);
-                if (superiorPlayer.isShownAsOnline()) {
-                    IslandUtils.sendMessage(this, Message.TELEPORTED_TO_WARP_ANNOUNCEMENT,
-                            Collections.singletonList(superiorPlayer.getUniqueId()), superiorPlayer.getName(), islandWarp.getName());
-                }
+        // The safety check reads the warp's blocks: its chunk is loaded off the main thread first, so a chunk that
+        // is not loaded yet never stalls the server. The location may come from a pool: the callback keeps a copy.
+        Location warpLocation = location.clone();
+        ChunksProvider.loadChunk(ChunkPosition.of(warpLocation), ChunkLoadReason.ENTITY_TELEPORT, chunk -> {
+            if (!isInsideRange(warpLocation) || !WorldBlocks.isSafeBlock(warpLocation.getBlock())) {
+                Message.UNSAFE_WARP.send(superiorPlayer);
+                if (plugin.getSettings().getDeleteUnsafeWarps())
+                    deleteWarp(islandWarp.getName());
+                return;
             }
+
+            superiorPlayer.teleportWithResult(warpLocation, result -> {
+                if (result == PlayerTeleportAlgorithm.TeleportResult.SUCCESS) {
+                    Message.TELEPORTED_TO_WARP.send(superiorPlayer);
+                    if (superiorPlayer.isShownAsOnline()) {
+                        IslandUtils.sendMessage(this, Message.TELEPORTED_TO_WARP_ANNOUNCEMENT,
+                                Collections.singletonList(superiorPlayer.getUniqueId()), superiorPlayer.getName(), islandWarp.getName());
+                    }
+                }
+            });
         });
     }
 

@@ -7,12 +7,15 @@ import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer;
 import com.bgsoftware.superiorskyblock.commands.CommandTabCompletes;
 import com.bgsoftware.superiorskyblock.commands.ISuperiorCommand;
 import com.bgsoftware.superiorskyblock.commands.arguments.CommandArguments;
+import com.bgsoftware.superiorskyblock.core.ChunkPosition;
 import com.bgsoftware.superiorskyblock.core.IslandWorlds;
 import com.bgsoftware.superiorskyblock.core.events.plugin.PluginEventsFactory;
 import com.bgsoftware.superiorskyblock.core.messages.Message;
 import com.bgsoftware.superiorskyblock.island.privilege.IslandPrivileges;
 import com.bgsoftware.superiorskyblock.world.EntityTeleports;
 import com.bgsoftware.superiorskyblock.world.WorldBlocks;
+import com.bgsoftware.superiorskyblock.world.chunk.ChunkLoadReason;
+import com.bgsoftware.superiorskyblock.world.chunk.ChunksProvider;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 
@@ -145,19 +148,28 @@ public class CmdVisit implements ISuperiorCommand {
             return;
         }
 
-        if (isVisitorSign && !WorldBlocks.isSafeBlock(visitLocation.getBlock())) {
-            Message.INVALID_VISIT_LOCATION.send(superiorPlayer);
-
-            if (!superiorPlayer.hasBypassModeEnabled()) {
-                if (PluginEventsFactory.callIslandRemoveVisitorHomeEvent(island, superiorPlayer))
-                    island.setVisitorsLocation(null);
-                return;
-            }
-
-            Message.INVALID_VISIT_LOCATION_BYPASS.send(superiorPlayer);
+        if (!isVisitorSign) {
+            superiorPlayer.teleport(visitLocation);
+            return;
         }
 
-        superiorPlayer.teleport(visitLocation);
+        // The visitors sign check reads blocks: the chunk is loaded off the main thread first, so a chunk that is not
+        // loaded yet never stalls the server.
+        ChunksProvider.loadChunk(ChunkPosition.of(visitLocation), ChunkLoadReason.ENTITY_TELEPORT, chunk -> {
+            if (!WorldBlocks.isSafeBlock(visitLocation.getBlock())) {
+                Message.INVALID_VISIT_LOCATION.send(superiorPlayer);
+
+                if (!superiorPlayer.hasBypassModeEnabled()) {
+                    if (PluginEventsFactory.callIslandRemoveVisitorHomeEvent(island, superiorPlayer))
+                        island.setVisitorsLocation(null);
+                    return;
+                }
+
+                Message.INVALID_VISIT_LOCATION_BYPASS.send(superiorPlayer);
+            }
+
+            superiorPlayer.teleport(visitLocation);
+        });
     }
 
 }
