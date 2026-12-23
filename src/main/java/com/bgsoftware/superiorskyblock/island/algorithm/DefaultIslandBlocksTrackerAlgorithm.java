@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.island.algorithm;
 
+import com.bgsoftware.common.annotations.Nullable;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.island.Island;
 import com.bgsoftware.superiorskyblock.api.island.algorithms.IslandBlocksTrackerAlgorithm;
@@ -65,11 +66,23 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
 
     @Override
     public boolean untrackBlock(Key key, BigInteger amount) {
+        return untrackCountedBlocks(key, amount) != null;
+    }
+
+    /**
+     * Same as {@link #untrackBlock(Key, BigInteger)}, but tells how many of these blocks were counted.
+     * Blocks may be broken without ever being counted: a fluid that reaches the bottom of the world flows into the
+     * void air below it, a fire burns out, a block was set without any event. These must not lower the island level.
+     *
+     * @return The amount of blocks that left the counts, or null if the block has no value nor limit.
+     */
+    @Nullable
+    public BigInteger untrackCountedBlocks(Key key, BigInteger amount) {
         Preconditions.checkNotNull(key, "key parameter cannot be null.");
         Preconditions.checkNotNull(amount, "amount parameter cannot be null.");
 
         if (amount.compareTo(BigInteger.ZERO) == 0)
-            return false;
+            return null;
 
         if (!ServerVersion.isLegacy() && key instanceof MaterialKey &&
                 ((MaterialKey) key).getMaterialKeySource() == MaterialKeySource.ITEM)
@@ -86,10 +99,10 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
             Log.debug(Debug.BLOCK_BREAK, island.getOwner().getName(), key, amount);
 
             Key valueKey = plugin.getBlockValues().getBlockKey(key);
-            removeCounts(valueKey, amount);
+            BigInteger removedAmount = removeCounts(valueKey, amount);
 
             if (loadingDataMode)
-                return true;
+                return removedAmount;
 
             Key limitKey = island.getBlockLimitKey(valueKey);
             Key globalKey = ((BaseKey<?>) valueKey).toGlobalKey();
@@ -106,10 +119,10 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
                     removeCounts(globalKey, amount);
             }
 
-            return true;
+            return removedAmount;
         }
 
-        return false;
+        return null;
     }
 
     @Override
@@ -175,13 +188,17 @@ public class DefaultIslandBlocksTrackerAlgorithm implements IslandBlocksTrackerA
         blockCounts.put(key, currentAmount.add(amount));
     }
 
-    private synchronized void removeCounts(Key key, BigInteger amount) {
+    // Returns the amount that was really removed: a count never goes below zero.
+    private synchronized BigInteger removeCounts(Key key, BigInteger amount) {
         Log.debug(Debug.BLOCK_COUNT_DECREASE, island.getOwner().getName(), key, amount);
         BigInteger currentAmount = blockCounts.getRaw(key, BigInteger.ZERO);
-        if (currentAmount.compareTo(amount) <= 0)
+        if (currentAmount.compareTo(amount) <= 0) {
             blockCounts.remove(key);
-        else
-            blockCounts.put(key, currentAmount.subtract(amount));
+            return currentAmount;
+        }
+
+        blockCounts.put(key, currentAmount.subtract(amount));
+        return amount;
     }
 
 }

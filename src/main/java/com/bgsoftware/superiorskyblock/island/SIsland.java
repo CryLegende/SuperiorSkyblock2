@@ -86,6 +86,7 @@ import com.bgsoftware.superiorskyblock.core.value.DoubleValue;
 import com.bgsoftware.superiorskyblock.core.value.IntValue;
 import com.bgsoftware.superiorskyblock.core.value.Value;
 import com.bgsoftware.superiorskyblock.core.values.BlockValue;
+import com.bgsoftware.superiorskyblock.island.algorithm.DefaultIslandBlocksTrackerAlgorithm;
 import com.bgsoftware.superiorskyblock.island.builder.IslandBuilderImpl;
 import com.bgsoftware.superiorskyblock.island.cache.IslandCacheImpl;
 import com.bgsoftware.superiorskyblock.island.chunk.DirtyChunksContainer;
@@ -2909,13 +2910,17 @@ public class SIsland implements Island {
 
         boolean rawBlocks = (flags & IslandBlockFlags.RAW_BLOCKS) != 0;
 
-        boolean untrackedBlocks = accessBlocksTracker(rawBlocks,
-                blocksTracker -> blocksTracker.untrackBlock(key, amountBig));
+        // Only the blocks that leave the counts lower the worth and the level, so both always match the counts.
+        BigInteger removedAmount = accessBlocksTracker(rawBlocks, blocksTracker -> {
+            if (blocksTracker instanceof DefaultIslandBlocksTrackerAlgorithm)
+                return ((DefaultIslandBlocksTrackerAlgorithm) blocksTracker).untrackCountedBlocks(key, amountBig);
+            return blocksTracker.untrackBlock(key, amountBig) ? amountBig : null;
+        });
 
-        if (!untrackedBlocks)
+        if (removedAmount == null)
             return BlockChangeResult.MISSING_BLOCK_VALUE;
 
-        BigInteger newTotalBlocksCount = this.currentTotalBlockCounts.updateAndGet(count -> count.subtract(amountBig));
+        BigInteger newTotalBlocksCount = this.currentTotalBlockCounts.updateAndGet(count -> count.subtract(removedAmount));
 
         BigDecimal oldWorth = getWorth(), oldLevel = getIslandLevel();
 
@@ -2927,13 +2932,13 @@ public class SIsland implements Island {
         boolean updateLastTimeStatus = (flags & IslandBlockFlags.UPDATE_LAST_TIME_STATUS) != 0;
 
         if (blockWorth.compareTo(BigDecimal.ZERO) != 0) {
-            this.islandWorth.updateAndGet(islandWorth -> islandWorth.subtract(blockWorth.multiply(new BigDecimal(amount))));
+            this.islandWorth.updateAndGet(islandWorth -> islandWorth.subtract(blockWorth.multiply(new BigDecimal(removedAmount))));
             if (saveBlockCounts)
                 plugin.getGrid().getIslandsContainer().notifyChange(SortingTypes.BY_WORTH, this);
         }
 
         if (blockLevel.compareTo(BigDecimal.ZERO) != 0) {
-            this.islandLevel.updateAndGet(islandLevel -> islandLevel.subtract(blockLevel.multiply(new BigDecimal(amount))));
+            this.islandLevel.updateAndGet(islandLevel -> islandLevel.subtract(blockLevel.multiply(new BigDecimal(removedAmount))));
             if (saveBlockCounts)
                 plugin.getGrid().getIslandsContainer().notifyChange(SortingTypes.BY_LEVEL, this);
         }
