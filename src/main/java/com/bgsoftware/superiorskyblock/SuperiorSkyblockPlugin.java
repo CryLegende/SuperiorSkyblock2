@@ -6,7 +6,6 @@ import com.bgsoftware.common.nmsloader.INMSLoader;
 import com.bgsoftware.common.nmsloader.NMSHandlersFactory;
 import com.bgsoftware.common.nmsloader.NMSLoadException;
 import com.bgsoftware.common.nmsloader.config.NMSConfiguration;
-import com.bgsoftware.common.updater.Updater;
 import com.bgsoftware.superiorskyblock.api.SuperiorSkyblock;
 import com.bgsoftware.superiorskyblock.api.SuperiorSkyblockAPI;
 import com.bgsoftware.superiorskyblock.api.island.Island;
@@ -121,7 +120,6 @@ public class SuperiorSkyblockPlugin extends JavaPlugin implements SuperiorSkyblo
     private final SettingsManagerImpl settingsHandler = new SettingsManagerImpl(this);
 
     /* Global handlers */
-    private final Updater updater = new Updater(this, "superiorskyblock2");
     private final BukkitListeners bukkitListeners = new BukkitListeners(this);
     private final PluginEventsDispatcher pluginEventsDispatcher = new PluginEventsDispatcher(this);
     private final GameEventsDispatcher gameEventsDispatcher = new GameEventsDispatcher(this);
@@ -275,16 +273,6 @@ public class SuperiorSkyblockPlugin extends JavaPlugin implements SuperiorSkyblo
 
             loadingStage = PluginLoadingStage.CHUNKS_PROVIDER_INITIALIZED;
 
-            // Check for updates asynchronously
-            BukkitExecutor.async(() -> {
-                if (updater.isOutdated()) {
-                    Log.info("");
-                    Log.info("A new version is available (v", updater.getLatestVersion(), ")!");
-                    Log.info("Version's description: \"", updater.getVersionDescription(), "\"");
-                    Log.info("");
-                }
-            });
-
             // Calculate the maximum amount of islands that fit into the world.
             long maxIslands = calculateMaxPossibleIslands();
             if (maxIslands < 1000) {
@@ -398,10 +386,6 @@ public class SuperiorSkyblockPlugin extends JavaPlugin implements SuperiorSkyblo
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {
         return WorldGenerator.getWorldGenerator(settingsHandler.getWorlds().getDefaultWorldDimension());
-    }
-
-    public Updater getUpdater() {
-        return updater;
     }
 
     public ClassLoader getPluginClassLoader() {

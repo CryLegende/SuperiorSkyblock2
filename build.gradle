@@ -62,7 +62,6 @@ dependencies {
     implementation project(":API")
 
     implementation 'com.bgsoftware.common.config:CommentedConfiguration:b1'
-    implementation 'com.bgsoftware.common.updater:Updater:b1'
     implementation 'com.bgsoftware.common.reflection:ReflectionUtils:b8'
     implementation 'com.bgsoftware.common.executors:Executors:b3'
     implementation 'com.bgsoftware.common.shopsbridge:ShopsBridge:b21:all@jar'
