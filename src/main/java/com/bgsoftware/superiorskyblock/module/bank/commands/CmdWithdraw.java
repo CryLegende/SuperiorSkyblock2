@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.module.bank.commands;
 
+import com.bgsoftware.superiorskyblock.core.MoneyAmount;
 import com.bgsoftware.superiorskyblock.SuperiorSkyblockPlugin;
 import com.bgsoftware.superiorskyblock.api.island.Island;
 import com.bgsoftware.superiorskyblock.api.island.bank.BankTransaction;
@@ -69,7 +70,7 @@ public class CmdWithdraw implements ISuperiorCommand {
         if (args[1].equalsIgnoreCase("all") || args[1].equals("*")) {
             amount = island.getIslandBank().getBalance();
         } else try {
-            amount = new BigDecimal(args[1]);
+            amount = MoneyAmount.parse(args[1]);
         } catch (IllegalArgumentException ignored) {
         }
 

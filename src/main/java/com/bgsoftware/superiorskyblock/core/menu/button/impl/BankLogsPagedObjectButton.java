@@ -39,7 +39,7 @@ public class BankLogsPagedObjectButton extends AbstractPagedMenuButton<MenuBankL
                 .replaceAll("{2}", (pagedObject.getAction() == BankAction.WITHDRAW_COMPLETED ?
                         Message.BANK_WITHDRAW_COMPLETED : Message.BANK_DEPOSIT_COMPLETED).getMessage(inventoryViewer.getUserLocale()))
                 .replaceAll("{3}", pagedObject.getDate())
-                .replaceAll("{4}", pagedObject.getAmount() + "")
+                .replaceAll("{4}", pagedObject.getAmount().toPlainString())
                 .replaceAll("{5}", Formatters.NUMBER_FORMATTER.format(pagedObject.getAmount()))
                 .replaceAll("{6}", Formatters.FANCY_NUMBER_FORMATTER.format(pagedObject.getAmount(), inventoryViewer.getUserLocale()))
                 .asSkullOf(inventoryViewer)

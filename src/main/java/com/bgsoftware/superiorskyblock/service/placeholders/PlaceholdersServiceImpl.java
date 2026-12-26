@@ -145,7 +145,7 @@ public class PlaceholdersServiceImpl implements PlaceholdersService, IService {
                     .put("bank_int", (island, superiorPlayer) ->
                             island.getIslandBank().getBalance().toBigInteger().toString())
                     .put("bank_raw", (island, superiorPlayer) ->
-                            island.getIslandBank().getBalance().toString())
+                            island.getIslandBank().getBalance().toPlainString())
                     .put("bank_limit", (island, superiorPlayer) ->
                             Formatters.NUMBER_FORMATTER.format(island.getBankLimit()))
                     .put("bank_limit_format", (island, superiorPlayer) ->

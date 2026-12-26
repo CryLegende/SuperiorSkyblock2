@@ -1,5 +1,6 @@
 package com.bgsoftware.superiorskyblock.core.menu.button.impl;
 
+import com.bgsoftware.superiorskyblock.core.MoneyAmount;
 import com.bgsoftware.common.annotations.Nullable;
 import com.bgsoftware.superiorskyblock.api.island.Island;
 import com.bgsoftware.superiorskyblock.api.island.bank.BankTransaction;
@@ -64,7 +65,7 @@ public class BankCustomDepositButton extends AbstractMenuViewButton<IslandMenuVi
             @Override
             public String check(Player player, String text) {
                 try {
-                    BigDecimal.valueOf(Double.parseDouble(text));
+                    MoneyAmount.parse(text);
                     return null;
                 } catch (IllegalArgumentException ex) {
                     Message.INVALID_AMOUNT.send(clickedPlayer, text);
@@ -95,7 +96,7 @@ public class BankCustomDepositButton extends AbstractMenuViewButton<IslandMenuVi
 
     private void handleAmount(SuperiorPlayer clickedPlayer, Island island, String message) {
         try {
-            BigDecimal newAmount = BigDecimal.valueOf(Double.parseDouble(message));
+            BigDecimal newAmount = MoneyAmount.parse(message);
             BankTransaction bankTransaction = island.getIslandBank().depositMoney(clickedPlayer, newAmount);
             MenuActions.handleDeposit(clickedPlayer, island, bankTransaction,
                     getTemplate().successSound, getTemplate().failSound, newAmount);

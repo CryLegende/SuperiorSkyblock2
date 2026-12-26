@@ -209,7 +209,7 @@ public class SIslandBank implements IslandBank {
                 failureReason = result.getErrorMessage();
                 withdrawAmount = BigDecimal.valueOf(result.getTransactionMoney());
             } else {
-                String currentBalance = balance.get().toString();
+                String currentBalance = balance.get().toPlainString();
                 failureReason = "";
                 commandsToExecute.forEach(command -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command
                         .replace("{0}", superiorPlayer.getName())
