@@ -304,6 +304,8 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
     private class EntryIterator implements Iterator<Entry<Key, V>> {
 
         private Iterator<Entry> currIterator;
+        // The one next() read last: hasNext() may already have moved on to the custom map
+        private Iterator<Entry> lastIterator;
         private boolean isInnerMapIterator;
         private final boolean shouldRunCustomIterator;
 
@@ -322,35 +324,35 @@ public class AbstractKeyMap<K extends Key, V> extends AbstractMap<Key, V> implem
 
         @Override
         public boolean hasNext() {
-            if (this.isInnerMapIterator) {
-                return this.shouldRunCustomIterator || this.currIterator.hasNext();
-            }
+            if (this.currIterator.hasNext())
+                return true;
+
+            if (!this.isInnerMapIterator || !this.shouldRunCustomIterator)
+                return false;
+
+            // Another thread may have emptied the custom map since this iterator was created: ask it now, so that
+            // next() never fails after hasNext() answered true.
+            Map customInnerMap = AbstractKeyMap.this.customInnerMap.getIfPresent().orElse(null);
+            this.currIterator = customInnerMap == null ? Collections.emptyIterator() : customInnerMap.entrySet().iterator();
+            this.isInnerMapIterator = false;
 
             return this.currIterator.hasNext();
         }
 
         @Override
         public Entry<Key, V> next() {
-            if (!this.currIterator.hasNext()) {
-                if (!this.isInnerMapIterator || !this.shouldRunCustomIterator) {
-                    throw new NoSuchElementException();
-                }
+            if (!hasNext())
+                throw new NoSuchElementException();
 
-                Map customInnerMap = AbstractKeyMap.this.customInnerMap.getIfPresent().orElse(null);
-                // Should never occur as `shouldRunCustomIterator` would be false
-                if (customInnerMap == null || customInnerMap.isEmpty())
-                    throw new NoSuchElementException();
-
-                this.currIterator = customInnerMap.entrySet().iterator();
-                this.isInnerMapIterator = false;
-            }
-
+            this.lastIterator = this.currIterator;
             return this.currIterator.next();
         }
 
         @Override
         public void remove() {
-            this.currIterator.remove();
+            if (this.lastIterator == null)
+                throw new IllegalStateException();
+            this.lastIterator.remove();
             AbstractKeyMap.this.size.decrementAndGet();
         }
 

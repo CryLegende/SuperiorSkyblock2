@@ -181,6 +181,8 @@ public class AbstractKeySet<K extends Key> extends AbstractSet<Key> implements K
     private class SetIterator implements Iterator<Key> {
 
         private Iterator<Key> currIterator;
+        // The one next() read last: hasNext() may already have moved on to the custom set
+        private Iterator<Key> lastIterator;
         private boolean isInnerSetIterator;
         private final boolean shouldRunCustomIterator;
 
@@ -199,35 +201,35 @@ public class AbstractKeySet<K extends Key> extends AbstractSet<Key> implements K
 
         @Override
         public boolean hasNext() {
-            if (this.isInnerSetIterator) {
-                return this.shouldRunCustomIterator || this.currIterator.hasNext();
-            }
+            if (this.currIterator.hasNext())
+                return true;
+
+            if (!this.isInnerSetIterator || !this.shouldRunCustomIterator)
+                return false;
+
+            // Another thread may have emptied the custom set since this iterator was created: ask it now, so that
+            // next() never fails after hasNext() answered true.
+            Set customInnerSet = AbstractKeySet.this.customInnerSet.getIfPresent().orElse(null);
+            this.currIterator = customInnerSet == null ? Collections.emptyIterator() : customInnerSet.iterator();
+            this.isInnerSetIterator = false;
 
             return this.currIterator.hasNext();
         }
 
         @Override
         public Key next() {
-            if (!this.currIterator.hasNext()) {
-                if (!this.isInnerSetIterator || !this.shouldRunCustomIterator) {
-                    throw new NoSuchElementException();
-                }
+            if (!hasNext())
+                throw new NoSuchElementException();
 
-                Set customInnerSet = AbstractKeySet.this.customInnerSet.getIfPresent().orElse(null);
-                // Should never occur as `shouldRunCustomIterator` would be false
-                if (customInnerSet == null || customInnerSet.isEmpty())
-                    throw new NoSuchElementException();
-
-                this.currIterator = customInnerSet.iterator();
-                this.isInnerSetIterator = false;
-            }
-
+            this.lastIterator = this.currIterator;
             return this.currIterator.next();
         }
 
         @Override
         public void remove() {
-            this.currIterator.remove();
+            if (this.lastIterator == null)
+                throw new IllegalStateException();
+            this.lastIterator.remove();
         }
 
     }
