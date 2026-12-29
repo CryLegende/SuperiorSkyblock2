@@ -181,7 +181,7 @@ public abstract class AbstractNMSChunks implements NMSChunks {
             CropsBlockEntity cropsBlockEntity = CropsBlockEntity.remove(chunk.getWorld().getName(), packedPos);
             if (cropsBlockEntity != null)
                 cropsBlockEntity.remove();
-        } else {
+        } else if (island.getCropGrowthMultiplier() > 1) { // at the speed of the game, as most islands, there is nothing to tick
             ServerLevel serverLevel = ((CraftWorld) chunk.getWorld()).getHandle();
             LevelChunk levelChunk = serverLevel.getChunk(chunk.getX(), chunk.getZ());
             CropsBlockEntity.create(island, chunk.getWorld().getName(), levelChunk);

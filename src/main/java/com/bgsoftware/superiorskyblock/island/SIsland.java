@@ -5564,6 +5564,13 @@ public class SIsland implements Island {
                     plugin.getNMSChunks().updateCropsTicker(chunkPositions, newCropGrowthMultiplier);
             });
         });
+
+        // Chunks loaded while crops grew at the speed of the game have no ticker yet. One tick later: the new value is
+        // not always set when this is called.
+        if (newCropGrowthMultiplier > 0) {
+            BukkitExecutor.sync(() -> getLoadedChunks(IslandChunkFlags.ONLY_PROTECTED)
+                    .forEach(chunk -> plugin.getNMSChunks().startTickingChunk(this, chunk, false)), 1L);
+        }
     }
 
     private Location worldPositionToLocation(Dimension dimension, WorldPosition worldPosition) {
