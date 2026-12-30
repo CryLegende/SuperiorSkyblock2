@@ -19,6 +19,7 @@ import me.general_breddok.blockdisplaycreator.BlockDisplayCreator;
 import me.general_breddok.blockdisplaycreator.custom.block.AbstractCustomBlock;
 import me.general_breddok.blockdisplaycreator.custom.block.CustomBlock;
 import me.general_breddok.blockdisplaycreator.custom.block.CustomBlockService;
+import me.general_breddok.blockdisplaycreator.custom.block.FormerNames;
 import me.general_breddok.blockdisplaycreator.event.custom.block.CustomBlockBreakEvent;
 import me.general_breddok.blockdisplaycreator.event.custom.block.CustomBlockPlaceEvent;
 import org.bukkit.Bukkit;
@@ -43,6 +44,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * name in capitals), valued in levels.yml / worth.yml like any block. Placements and breaks are recorded when they
  * happen. A recalculation counts the blocks of each chunk from a cache filled when a chunk of an islands world loads
  * and kept up to date by placements and breaks, so a chunk unloaded since then still counts, from any thread.
+ * <p>
+ * A block renamed in BlockDisplayCreator goes on counting as before: while the values say only a name it had, it is the
+ * key of that name.
  */
 public class BlockDisplayCreatorHook {
 
@@ -86,7 +90,23 @@ public class BlockDisplayCreatorHook {
     }
 
     private static Key keyOf(String name) {
+        String now = FormerNames.now(name);
+        Key key = rawKeyOf(now);
+        if (isValued(key))
+            return key;
+        for (Map.Entry<String, String> former : FormerNames.all().entrySet()) {
+            if (former.getValue().equals(now) && isValued(rawKeyOf(former.getKey())))
+                return rawKeyOf(former.getKey());
+        }
+        return key;
+    }
+
+    private static Key rawKeyOf(String name) {
         return Keys.of(BDC_PREFIX, name.toUpperCase(Locale.ENGLISH), KeyIndicator.CUSTOM);
+    }
+
+    private static boolean isValued(Key key) {
+        return plugin.getBlockValues().getBlockLevel(key).signum() != 0;
     }
 
     private static CustomBlockService service() {
@@ -164,8 +184,9 @@ public class BlockDisplayCreatorHook {
             Location at = block.getLocation();
             // the block data is still there when the event fires: one less of this name in its chunk
             CHUNKS.computeIfPresent(idOf(at), (id, counts) -> {
-                Map<String, Integer> left = new HashMap<>(counts);
-                left.computeIfPresent(block.getName(), (name, count) -> count > 1 ? count - 1 : null);
+                Map<String, Integer> left = new HashMap<>();
+                counts.forEach((name, count) -> left.merge(FormerNames.now(name), count, Integer::sum));
+                left.computeIfPresent(FormerNames.now(block.getName()), (name, count) -> count > 1 ? count - 1 : null);
                 return left.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(left);
             });
             try (ObjectsPools.Wrapper<Location> wrapper = ObjectsPools.LOCATION.obtain()) {
@@ -196,6 +217,7 @@ public class BlockDisplayCreatorHook {
         public ItemStack getCustomKeyItem(Key key) {
             String name = NAMES.get(key.getSubKey());
             if (name == null) {
+                FormerNames.all().forEach((former, now) -> NAMES.put(former.toUpperCase(Locale.ENGLISH), now));
                 for (String known : service().getStorage().getNames())
                     NAMES.put(known.toUpperCase(Locale.ENGLISH), known);
                 name = NAMES.get(key.getSubKey());
