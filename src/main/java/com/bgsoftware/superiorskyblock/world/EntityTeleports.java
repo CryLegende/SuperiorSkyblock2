@@ -30,20 +30,43 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent;
 
 import java.time.Duration;
 import java.util.Comparator;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class EntityTeleports {
 
     private static final SuperiorSkyblockPlugin plugin = SuperiorSkyblockPlugin.getPlugin();
 
+    /** How long an asked teleport may take to start: the island is loaded and a safe spot is searched first. */
+    private static final long ASKED_TELEPORT_TIMEOUT = 15_000;
+    private static final Map<UUID, Long> ASKED_TELEPORTS = new ConcurrentHashMap<>();
+
     private EntityTeleports() {
+    }
+
+    /**
+     * The player asked for the teleport that follows (/is go, /is visit, an island warp). It gets the cause COMMAND, so that
+     * other plugins can tell it from the ones the plugin does on its own (void, expel, closed island), which keep PLUGIN.
+     */
+    public static void markAskedByPlayer(SuperiorPlayer superiorPlayer) {
+        ASKED_TELEPORTS.put(superiorPlayer.getUniqueId(), System.currentTimeMillis());
+    }
+
+    private static PlayerTeleportEvent.TeleportCause getTeleportCause(Entity entity) {
+        Long askedAt = entity instanceof Player ? ASKED_TELEPORTS.remove(entity.getUniqueId()) : null;
+        return askedAt != null && System.currentTimeMillis() - askedAt <= ASKED_TELEPORT_TIMEOUT ?
+                PlayerTeleportEvent.TeleportCause.COMMAND : PlayerTeleportEvent.TeleportCause.PLUGIN;
     }
 
     public static void warmupTeleport(SuperiorPlayer superiorPlayer, long warmupInMillis, TeleportCallback teleportCallback) {
@@ -259,10 +282,11 @@ public class EntityTeleports {
 
     private static void teleportEntity(Entity entity, Location location, @Nullable Consumer<PlayerTeleportAlgorithm.TeleportResult> teleportResult) {
         entity.eject();
+        PlayerTeleportEvent.TeleportCause cause = getTeleportCause(entity);
         if(teleportResult == null) {
-            plugin.getProviders().getAsyncProvider().teleport(entity, location, null);
+            plugin.getProviders().getAsyncProvider().teleport(entity, location, cause, null);
         } else {
-            plugin.getProviders().getAsyncProvider().teleport(entity, location, res -> {
+            plugin.getProviders().getAsyncProvider().teleport(entity, location, cause, res -> {
                 teleportResult.accept(res ? PlayerTeleportAlgorithm.TeleportResult.SUCCESS : PlayerTeleportAlgorithm.TeleportResult.GENERAL_FAILURE);
             });
         }

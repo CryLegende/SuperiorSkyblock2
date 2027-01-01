@@ -15,6 +15,7 @@ import com.bgsoftware.superiorskyblock.core.IslandWorlds;
 import com.bgsoftware.superiorskyblock.core.LazyReference;
 import com.bgsoftware.superiorskyblock.core.formatting.Formatters;
 import com.bgsoftware.superiorskyblock.core.messages.Message;
+import com.bgsoftware.superiorskyblock.world.EntityTeleports;
 import org.bukkit.Location;
 import org.bukkit.PortalType;
 import org.bukkit.World;
@@ -111,8 +112,10 @@ public class CmdAdminTeleport implements IAdminIslandCommand {
             }
         }
 
+        EntityTeleports.markAskedByPlayer(superiorPlayer);
         superiorPlayer.teleportWithResult(island, dimension, result -> {
             if (result != PlayerTeleportAlgorithm.TeleportResult.SUCCESS) {
+                EntityTeleports.markAskedByPlayer(superiorPlayer);
                 superiorPlayer.teleport(island.getIslandHome(dimension));
             }
         });

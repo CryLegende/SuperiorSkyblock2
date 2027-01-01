@@ -5016,6 +5016,7 @@ public class SIsland implements Island {
                 return;
             }
 
+            EntityTeleports.markAskedByPlayer(superiorPlayer);
             superiorPlayer.teleportWithResult(warpLocation, result -> {
                 if (result == PlayerTeleportAlgorithm.TeleportResult.SUCCESS) {
                     Message.TELEPORTED_TO_WARP.send(superiorPlayer);

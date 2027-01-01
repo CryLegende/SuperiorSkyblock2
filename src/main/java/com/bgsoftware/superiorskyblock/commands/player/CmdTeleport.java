@@ -80,6 +80,7 @@ public class CmdTeleport implements ISuperiorCommand {
 
     private void teleportToIsland(SuperiorPlayer superiorPlayer, Island island) {
         superiorPlayer.setTeleportTask(null);
+        EntityTeleports.markAskedByPlayer(superiorPlayer);
         superiorPlayer.teleportWithResult(island, result -> {
             if (result == PlayerTeleportAlgorithm.TeleportResult.SUCCESS)
                 Message.TELEPORTED_SUCCESS.send(superiorPlayer);

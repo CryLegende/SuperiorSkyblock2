@@ -149,6 +149,7 @@ public class CmdVisit implements ISuperiorCommand {
         }
 
         if (!isVisitorSign) {
+            EntityTeleports.markAskedByPlayer(superiorPlayer);
             superiorPlayer.teleport(visitLocation);
             return;
         }
@@ -168,6 +169,7 @@ public class CmdVisit implements ISuperiorCommand {
                 Message.INVALID_VISIT_LOCATION_BYPASS.send(superiorPlayer);
             }
 
+            EntityTeleports.markAskedByPlayer(superiorPlayer);
             superiorPlayer.teleport(visitLocation);
         });
     }
