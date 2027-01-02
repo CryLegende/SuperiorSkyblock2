@@ -32,12 +32,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.PalettedContainerFactory;
+import net.minecraft.world.level.chunk.PalettedContainerRO;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -62,6 +64,8 @@ public class NMSChunksImpl extends com.bgsoftware.superiorskyblock.nms.v26_4.Abs
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
+    private static final int BIOME_CHUNKS_SENT_PER_TICK = 16;
+
     public NMSChunksImpl(SuperiorSkyblockPlugin plugin) {
         super(plugin);
     }
@@ -69,22 +73,35 @@ public class NMSChunksImpl extends com.bgsoftware.superiorskyblock.nms.v26_4.Abs
     @Override
     protected NMSUtils.ChunkCallback getBiomesChunkCallback(org.bukkit.block.Biome bukkitBiome, Collection<Player> playersToUpdate) {
         return new NMSUtils.ChunkCallback(ChunkLoadReason.SET_BIOME, false) {
+
+            private final Holder<Biome> biome = CraftBiome.bukkitToMinecraftHolder(bukkitBiome);
+            private final BiomeResolver sameBiomeEverywhere = new BiomeResolver() {
+                @Override
+                public Holder<Biome> getBiome(int x, int y, int z) {
+                    return biome;
+                }
+
+                @Override
+                public PalettedContainer<Holder<Biome>> fillSection(PalettedContainerRO<Holder<Biome>> biomes,
+                                                                    int minX, int minY, int minZ) {
+                    return NMSUtilsVersioned.createBiomesContainer(biome);
+                }
+            };
+            private int sentChunks = 0;
+
             @Override
             public void onLoadedChunk(LevelChunk levelChunk) {
-                Holder<Biome> biome = CraftBiome.bukkitToMinecraftHolder(bukkitBiome);
-
-                LevelChunkSection[] chunkSections = levelChunk.getSections();
-                for (int i = 0; i < chunkSections.length; ++i) {
-                    LevelChunkSection currentSection = chunkSections[i];
-                    if (currentSection != null) {
-                        PalettedContainer<Holder<Biome>> biomesContainer = NMSUtilsVersioned.createBiomesContainer(biome);
-                        chunkSections[i] = new LevelChunkSection(currentSection.getStates(), biomesContainer);
-                    }
+                // Only the biomes of the section change. A new section would count its 4096 blocks again, which took
+                // three quarters of the 50 to 80 ms an island of this size held the server for.
+                for (LevelChunkSection chunkSection : levelChunk.getSections()) {
+                    if (chunkSection != null)
+                        chunkSection.fillBiome(sameBiomeEverywhere, 0, 0, 0);
                 }
 
                 levelChunk.markUnsaved();
 
-                BukkitExecutor.ensureMain(() -> {
+                // The whole chunk is sent again to the players who see it, a few chunks per tick.
+                BukkitExecutor.sync(() -> {
                     ServerLevel serverLevel = (ServerLevel) levelChunk.getLevel();
                     if (playersToUpdate.isEmpty() || serverLevel.getChunkSource().getChunkNow(
                             levelChunk.getPos().getMinBlockX() >> 4, levelChunk.getPos().getMinBlockZ() >> 4) != levelChunk)
@@ -106,7 +123,7 @@ public class NMSChunksImpl extends com.bgsoftware.superiorskyblock.nms.v26_4.Abs
                         if (trackingPlayers.contains(serverPlayer))
                             serverPlayer.connection.send(mapChunkPacket);
                     });
-                });
+                }, sentChunks++ / BIOME_CHUNKS_SENT_PER_TICK);
             }
 
             @Override
